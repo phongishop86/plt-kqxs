@@ -13,8 +13,7 @@ h2{font-size:1.02rem;margin:1rem 0 .5rem;color:var(--navy)}
 .top .muted{color:#c9d1ea;font-size:.8rem;text-align:right}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
 .brand small{display:block;font-size:.75rem;opacity:.8}
-.logo{width:42px;height:42px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;letter-spacing:-1px}
-.logo .p{color:var(--orange)} .logo .l{color:var(--green)} .logo .t{color:var(--navy)}
+.logo{width:46px;height:46px;border-radius:50%;background:#fff;padding:2px;object-fit:contain}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:6px 10px}
 .tabs button{flex:0 0 auto;border:0;background:none;padding:8px 14px;border-radius:999px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
 .tabs button.active{background:var(--navy);color:#fff}
