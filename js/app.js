@@ -182,7 +182,13 @@ function initStats() {
   const names = Object.keys(MAP).sort((a, b) => a.localeCompare(b, 'vi'));
   const todayNames = S.stationsOn(db, TODAY);
   $('stStation').innerHTML = names.map(n => `<option ${n === todayNames[0] ? 'selected' : ''}>${esc(n)}</option>`).join('');
-  $('stStation').onchange = $('stWindow').onchange = renderStats;
+  $('stStation').onchange = $('stWindow').onchange = $('stSort').onchange = renderStats;
+  document.querySelectorAll('#stView button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#stView button').forEach(x => x.classList.toggle('on', x === b));
+    const bar = b.dataset.v === 'bar';
+    $('stHeat').hidden = bar; $('stBar').hidden = !bar; $('stSort').hidden = !bar;
+    renderStats();
+  });
   renderStats();
 }
 function renderStats() {
@@ -197,6 +203,7 @@ function renderStats() {
     const bg = `hsl(${220 - t * 200},70%,${92 - t * 42}%)`;
     return `<div style="background:${bg};color:${t > .6 ? '#fff' : '#1d2433'}" title="${n}: ${f[n]} lần, ${g[n]} kỳ chưa về">${n}<small>${f[n]}</small></div>`;
   }).join('');
+  $('stBar').innerHTML = barChart(f, g, $('stSort').value);
   const tbl = rows => `<table class="list">${rows.map(([n, v, sub]) => `<tr><td><span class="chip">${n}</span></td><td>${v}</td><td class="muted small">${sub || ''}</td></tr>`).join('')}</table>`;
   $('stHot').innerHTML = tbl(topK(f, 8).map(([n, c]) => [n, c + ' lần', g[n] + ' kỳ chưa về']));
   $('stCold').innerHTML = tbl(topK(f, 8, 1).map(([n, c]) => [n, c + ' lần', g[n] + ' kỳ chưa về']));
@@ -211,6 +218,28 @@ function renderStats() {
     `<b>Kiểm tra độ ngẫu nhiên (chi-bình phương):</b> p = ${c.p.toFixed(3)}. ` + (c.p > 0.05
       ? `<span class="good">Phân bố các cặp số giống hệt ngẫu nhiên</span> – chênh lệch nhiều/ít ở trên chỉ là dao động bình thường, không phải "cầu".`
       : `<span class="bad">Có độ lệch đáng chú ý</span> – nhưng với 21 đài × nhiều phạm vi, thỉnh thoảng gặp p nhỏ là bình thường; cần thêm dữ liệu trước khi kết luận.`);
+}
+
+// Biểu đồ cột 100 số (SVG). 5 số cao nhất tô cam, đường nét đứt = mức trung bình
+function barChart(f, g, sort) {
+  const rows = S.NUMS.map(n => [n, f[n]]);
+  if (sort === 'desc') rows.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const max = Math.max(...rows.map(r => r[1])) || 1;
+  const avg = rows.reduce((a, r) => a + r[1], 0) / 100;
+  const top = new Set(rows.slice().sort((a, b) => b[1] - a[1]).slice(0, 5).map(r => r[0]));
+  const bw = 15, gap = 3, H = 160, top0 = 18, W = 100 * (bw + gap) + 30;
+  const y = v => top0 + H - (v / max) * H;
+  const bars = rows.map(([n, v], i) => {
+    const x = 28 + i * (bw + gap), hot = top.has(n);
+    return `<g><title>${n}: ${v} lần · ${g[n]} kỳ chưa về</title>
+      <rect x="${x}" y="${y(v)}" width="${bw}" height="${top0 + H - y(v)}" rx="2" fill="${hot ? 'var(--orange)' : 'var(--navy)'}" opacity="${hot ? 1 : .75}"/>
+      ${hot || (sort === 'desc' && i < 10) ? `<text x="${x + bw / 2}" y="${y(v) - 4}" class="bv">${v}</text>` : ''}
+      <text x="${x + bw / 2}" y="${top0 + H + 13}" class="bl ${hot ? 'hot' : ''}">${n}</text></g>`;
+  }).join('');
+  const ticks = [0, .5, 1].map(t => Math.round(max * t)).map(v => `<text x="22" y="${y(v) + 3}" class="ax">${v}</text><line x1="26" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="grid"/>`).join('');
+  return `<svg class="barsvg" viewBox="0 0 ${W} ${top0 + H + 20}" width="${W}" height="${top0 + H + 20}">${ticks}${bars}
+    <line x1="26" x2="${W}" y1="${y(avg)}" y2="${y(avg)}" class="avg"/><text x="${W - 4}" y="${y(avg) - 4}" class="ax" text-anchor="end">TB ${avg.toFixed(1)}</text></svg>
+    <p class="muted small">🟧 5 số về nhiều nhất · nét đứt = mức trung bình. Vuốt ngang để xem hết 100 số.</p>`;
 }
 
 // ---------- Kiểm chứng ----------

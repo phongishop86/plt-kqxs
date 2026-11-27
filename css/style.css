@@ -77,3 +77,10 @@ details.card[open] summary{margin-bottom:6px}
 input[type=date]{min-width:150px;cursor:pointer}
 .dow{font-size:.78rem;color:var(--green);font-weight:600} .dow.warn{color:#c0392b}
 .datebox{display:flex;flex-direction:column;align-items:center}
+.seg{gap:4px} .seg button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font:inherit;font-size:.82rem;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)} .seg select{padding:4px 6px;font-size:.82rem}
+.barsvg{display:block;font-family:inherit} .barsvg .bv{font-size:9px;text-anchor:middle;fill:var(--text);font-weight:700}
+.barsvg .bl{font-size:9px;text-anchor:middle;fill:var(--muted)} .barsvg .bl.hot{fill:var(--orange);font-weight:700}
+.barsvg .ax{font-size:9px;fill:var(--muted);text-anchor:end} .barsvg .grid{stroke:var(--line)} .barsvg .avg{stroke:var(--green);stroke-dasharray:4 3;stroke-width:1.5}
+[hidden]{display:none!important}
+@media (min-width:700px){.heat div{aspect-ratio:2.4}}

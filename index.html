@@ -108,8 +108,16 @@
         </label>
       </div>
       <p id="stInfo" class="muted"></p>
-      <h2>Bản đồ tần suất 00–99</h2>
+      <div class="row between">
+        <h2>Tần suất 00–99</h2>
+        <div class="row seg" id="stView">
+          <button data-v="heat" class="on">🟩 Bản đồ</button>
+          <button data-v="bar">📊 Biểu đồ cột</button>
+          <select id="stSort" hidden><option value="desc">Cao → thấp</option><option value="num">Theo số 00–99</option></select>
+        </div>
+      </div>
       <div id="stHeat" class="heat"></div>
+      <div id="stBar" class="scroll" hidden></div>
       <div class="grid2">
         <div><h2>Về nhiều nhất</h2><div id="stHot"></div></div>
         <div><h2>Về ít nhất</h2><div id="stCold"></div></div>
