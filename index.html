@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLT Xổ Số – Dò vé số Miền Nam, thống kê & gợi ý hôm nay | Phát Lộc Tech</title>
+<meta name="description" content="Dò vé số Miền Nam nhanh, xem kết quả XSMN, thống kê lô gan, tần suất và gợi ý con số mỗi ngày. Miễn phí – bởi Phát Lộc Tech.">
+<meta property="og:title" content="PLT Xổ Số – Dò vé & thống kê XSMN">
+<meta property="og:description" content="Dò vé số Miền Nam, kết quả, thống kê và gợi ý con số hôm nay. Miễn phí.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1F2F6B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231F2F6B'/%3E%3Ctext x='32' y='42' font-size='26' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23fff'%3EPLT%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://www.phatloctech.vn" target="_blank" rel="noopener">
+    <span class="logo"><b class="p">P</b><b class="l">L</b><b class="t">T</b></span>
+    <span><strong>PLT Xổ Số</strong><small>Miền Nam · by Phát Lộc Tech</small></span>
+  </a>
+  <span id="updated" class="muted"></span>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button data-tab="today" class="active">Hôm nay</button>
+  <button data-tab="check">Dò vé</button>
+  <button data-tab="results">Kết quả</button>
+  <button data-tab="stats">Thống kê</button>
+  <button data-tab="proof">Kiểm chứng</button>
+</nav>
+
+<main>
+  <div id="loading" class="card">Đang tải dữ liệu…</div>
+
+  <!-- HÔM NAY -->
+  <section id="tab-today" class="tab active" hidden>
+    <div class="card hero">
+      <h1 id="todayTitle">Gợi ý hôm nay</h1>
+      <p id="todayStations" class="muted"></p>
+      <p class="note">🎲 Con số gợi ý được bốc <b>ngẫu nhiên</b> theo ngày (ai mở cũng thấy giống nhau). Thống kê bên dưới chỉ để tham khảo – xem tab <a href="#proof" data-go="proof">Kiểm chứng</a>: trên toàn bộ dữ liệu, chưa cách chọn số nào hơn bốc ngẫu nhiên.</p>
+    </div>
+    <div id="todayCards" class="grid"></div>
+    <div class="card">
+      <h2>Gợi ý hôm qua trúng bao nhiêu?</h2>
+      <div id="yesterday"></div>
+    </div>
+    <div class="card share">
+      <h2>Chia sẻ qua Zalo</h2>
+      <textarea id="shareText" rows="7" readonly></textarea>
+      <div class="row">
+        <button id="copyShare" class="btn">📋 Sao chép</button>
+        <a class="btn ghost" href="https://zalo.me/0932685794" target="_blank" rel="noopener">💬 Zalo Phát Lộc Tech</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DÒ VÉ -->
+  <section id="tab-check" class="tab" hidden>
+    <div class="card">
+      <h1>Dò vé số</h1>
+      <div class="form">
+        <label>Ngày quay <select id="ckDate"></select></label>
+        <label>Đài <select id="ckStation"></select></label>
+      </div>
+      <label class="block">Số vé (6 số, mỗi dòng 1 vé – dò được nhiều vé cùng lúc)
+        <textarea id="ckTickets" rows="4" inputmode="numeric" placeholder="Ví dụ: 830055"></textarea>
+      </label>
+      <button id="ckBtn" class="btn big">🔍 Dò ngay</button>
+      <div id="ckResult"></div>
+      <p class="muted small">Tiền thưởng theo cơ cấu vé 10.000đ, chỉ để tham khảo. Vui lòng đối chiếu vé tại đại lý/công ty xổ số. Vé trúng nhận thưởng trong 30 ngày.</p>
+    </div>
+  </section>
+
+  <!-- KẾT QUẢ -->
+  <section id="tab-results" class="tab" hidden>
+    <div class="card">
+      <div class="row between">
+        <h1>Kết quả XSMN</h1>
+        <div class="row">
+          <button class="btn ghost" id="rsPrev">◀</button>
+          <select id="rsDate"></select>
+          <button class="btn ghost" id="rsNext">▶</button>
+        </div>
+      </div>
+      <div id="rsTable" class="scroll"></div>
+      <div id="rsLoto" class="scroll"></div>
+    </div>
+  </section>
+
+  <!-- THỐNG KÊ -->
+  <section id="tab-stats" class="tab" hidden>
+    <div class="card">
+      <h1>Thống kê lô (2 số cuối)</h1>
+      <div class="form">
+        <label>Đài <select id="stStation"></select></label>
+        <label>Phạm vi
+          <select id="stWindow">
+            <option value="30">30 kỳ gần</option>
+            <option value="52" selected>52 kỳ (~1 năm)</option>
+            <option value="104">104 kỳ (~2 năm)</option>
+            <option value="0">Toàn bộ</option>
+          </select>
+        </label>
+      </div>
+      <p id="stInfo" class="muted"></p>
+      <h2>Bản đồ tần suất 00–99</h2>
+      <div id="stHeat" class="heat"></div>
+      <div class="grid2">
+        <div><h2>Về nhiều nhất</h2><div id="stHot"></div></div>
+        <div><h2>Về ít nhất</h2><div id="stCold"></div></div>
+        <div><h2>Lâu chưa về (gan)</h2><div id="stGan"></div></div>
+        <div><h2>Đầu – Đuôi</h2><div id="stHeadTail"></div></div>
+      </div>
+      <div id="stChi" class="note"></div>
+    </div>
+  </section>
+
+  <!-- KIỂM CHỨNG -->
+  <section id="tab-proof" class="tab" hidden>
+    <div class="card">
+      <h1>Kiểm chứng: thống kê có giúp trúng nhiều hơn?</h1>
+      <p>Cách thử: với <b>mỗi kỳ quay trong quá khứ</b>, mỗi chiến lược chọn 10 cặp số <b>chỉ dựa vào dữ liệu trước kỳ đó</b>, rồi đếm xem trúng mấy số trong 18 lô của kỳ đó. So với chọn ngẫu nhiên.</p>
+      <div class="form"><label>Đài <select id="pfStation"><option value="">Tất cả đài</option></select></label></div>
+      <div id="pfTable" class="scroll"></div>
+      <div id="pfVerdict" class="note"></div>
+      <details>
+        <summary>Vì sao lại như vậy?</summary>
+        <ul>
+          <li>Mỗi kỳ quay độc lập: lồng cầu không "nhớ" số nào đã ra hay lâu chưa ra.</li>
+          <li>Số "gan" lâu chưa về <b>không</b> dễ về hơn; số "nóng" <b>không</b> có đà.</li>
+          <li>Chênh lệch tần suất giữa các số (vd 1,08% so với 1%) là dao động bình thường của dữ liệu ngẫu nhiên.</li>
+          <li>Kỳ vọng mỗi tờ vé 10.000đ chỉ thu về trung bình khoảng 5.000đ (tổng giải thưởng ≈ 50% tiền bán vé). Hãy chơi cho vui, trong khả năng.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="card foot">
+    <div>
+      <strong>Phát Lộc Tech</strong> – Linh phụ kiện máy tính, giải pháp công nghệ cho doanh nghiệp.<br>
+      Hotline/Zalo: <a href="tel:0932685794">0932 685 794</a> · <a href="mailto:info@phatloctech.vn">info@phatloctech.vn</a> · <a href="https://www.phatloctech.vn" target="_blank" rel="noopener">phatloctech.vn</a>
+    </div>
+    <p class="muted small">Dữ liệu tổng hợp tự động từ minhngoc.net.vn, có thể chậm hoặc sai sót – kết quả chính thức theo công ty xổ số kiến thiết. Trang chỉ cung cấp thông tin, không bán vé, không khuyến khích cờ bạc. Chỉ dành cho người từ 18 tuổi.</p>
+  </div>
+</footer>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

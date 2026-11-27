@@ -1,0 +1,226 @@
+import * as S from './stats.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = v => v.toLocaleString('vi-VN') + 'đ';
+const DOW = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+const vnDate = iso => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+const fullDate = iso => `${DOW[S.weekday(iso)]}, ${vnDate(iso)}`;
+const todayVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+
+let db, MAP, DATES, TODAY;
+
+async function init() {
+  try {
+    db = await fetch('/data/xsmn.json', { cache: 'no-cache' }).then(r => r.json());
+  } catch { db = { draws: {} }; }
+  MAP = S.byStation(db);
+  DATES = Object.keys(db.draws).sort();
+  TODAY = todayVN();
+  $('loading').hidden = true;
+  if (!DATES.length) {
+    $('loading').hidden = false;
+    $('loading').textContent = 'Chưa có dữ liệu. Hệ thống đang tải kết quả lần đầu, vui lòng quay lại sau ít phút.';
+    return;
+  }
+  if (db.updated) $('updated').textContent = 'Cập nhật: ' + new Date(db.updated).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+  renderToday();
+  initCheck();
+  initResults();
+  initStats();
+  initProof();
+  setupTabs();
+}
+
+// ---------- Tabs ----------
+function setupTabs() {
+  const show = name => {
+    if (!$('tab-' + name)) name = 'today';
+    document.querySelectorAll('.tab').forEach(t => (t.hidden = t.id !== 'tab-' + name));
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    if (name === 'proof') renderProof();
+  };
+  document.querySelectorAll('[data-tab],[data-go]').forEach(b => b.addEventListener('click', e => {
+    e.preventDefault(); const n = b.dataset.tab || b.dataset.go; history.replaceState(null, '', '#' + n); show(n); scrollTo(0, 0);
+  }));
+  addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1) || 'today');
+}
+
+const histBefore = (name, date) => (MAP[name] || []).filter(h => h.date < date);
+const topK = (obj, k, dir = -1) => Object.entries(obj).sort((a, b) => dir * (a[1] - b[1]) || a[0].localeCompare(b[0])).slice(0, k);
+
+// ---------- Hôm nay ----------
+function renderToday() {
+  const names = S.stationsOn(db, TODAY);
+  const res = db.draws[TODAY];
+  $('todayTitle').textContent = 'Gợi ý ' + fullDate(TODAY);
+  $('todayStations').textContent = names.length ? `${names.length} đài quay hôm nay: ${names.join(' · ')}` + (res ? ' — đã có kết quả' : ' — quay lúc 16h15') : 'Chưa xác định được lịch quay hôm nay.';
+  const share = [`🎲 PLT Xổ Số – ${fullDate(TODAY)}`];
+  $('todayCards').innerHTML = names.map(name => {
+    const hist = histBefore(name, TODAY);
+    const p = S.dailyPicks(TODAY, name);
+    const hot = topK(S.freq(hist.slice(-52)), 5);
+    const gan = topK(S.gan(hist), 3);
+    const r = res && res.find(s => s.n === name);
+    const set = r ? new Set(S.tails(r.g)) : null;
+    const chip = (n, cls = '') => `<span class="chip ${cls} ${set && set.has(n) ? 'hit' : ''}">${n}</span>`;
+    share.push(`• ${name}: ${p.lucky.join(' ')} | vé gợi ý ${p.ticket}`);
+    return `<div class="card st-card">
+      <h3>${esc(name)}</h3><div class="code">${esc(hist.at(-1)?.c || '')} · ${hist.length} kỳ dữ liệu</div>
+      <div class="label">🎯 Số may mắn hôm nay</div>
+      <div class="chips">${p.lucky.map(n => chip(n, 'lucky')).join('')}</div>
+      <div class="label">🎫 Vé gợi ý</div><div class="ticket">${p.ticket}</div>
+      <div class="label">🔥 Về nhiều 52 kỳ gần (tham khảo)</div>
+      <div class="chips">${hot.map(([n, c]) => `<span class="chip ${set && set.has(n) ? 'hit' : ''}">${n}<small>${c}</small></span>`).join('')}</div>
+      <div class="label">⏳ Lâu chưa về</div>
+      <div class="chips">${gan.map(([n, c]) => `<span class="chip ${set && set.has(n) ? 'hit' : ''}">${n}<small>${c} kỳ</small></span>`).join('')}</div>
+      ${r ? `<div class="label">Kết quả: G8 <b>${r.g[0][0]}</b> · ĐB <b>${r.g[8][0]}</b> (số xanh = đã về)</div>` : ''}
+    </div>`;
+  }).join('');
+  share.push('Dò vé & xem thống kê miễn phí: ' + location.origin, 'Gợi ý mang tính giải trí. Phát Lộc Tech – 0932 685 794');
+  $('shareText').value = share.join('\n');
+  $('copyShare').onclick = async () => {
+    try { await navigator.clipboard.writeText($('shareText').value); } catch { $('shareText').select(); document.execCommand('copy'); }
+    $('copyShare').textContent = '✅ Đã chép';
+    setTimeout(() => ($('copyShare').textContent = '📋 Sao chép'), 1500);
+  };
+  renderYesterday();
+}
+
+function renderYesterday() {
+  const prev = DATES.filter(d => d < TODAY);
+  const last = prev.at(-1);
+  if (!last) { $('yesterday').textContent = 'Chưa có dữ liệu.'; return; }
+  const rows = db.draws[last].map(s => {
+    const p = S.dailyPicks(last, s.n).lucky;
+    const set = new Set(S.tails(s.g));
+    const h = p.filter(n => set.has(n));
+    return `<tr><td>${esc(s.n)}</td><td>${p.map(n => `<span class="chip ${set.has(n) ? 'hit' : ''}">${n}</span>`).join(' ')}</td><td><b>${h.length}/5</b></td></tr>`;
+  }).join('');
+  // Thành tích 30 ngày gần nhất của "số may mắn" so với kỳ vọng ngẫu nhiên
+  let hit = 0, n = 0;
+  for (const d of prev.slice(-30)) for (const s of db.draws[d]) {
+    const set = new Set(S.tails(s.g));
+    hit += S.dailyPicks(d, s.n).lucky.filter(x => set.has(x)).length; n++;
+  }
+  const exp = S.expectedRandom(MAP, 5);
+  $('yesterday').innerHTML = `<p class="muted">${fullDate(last)}</p>
+    <div class="scroll"><table><tr><th>Đài</th><th>Số may mắn đã gợi ý</th><th>Trúng</th></tr>${rows}</table></div>
+    <p class="small">30 ngày gần nhất: trung bình <b>${(hit / (n || 1)).toFixed(2)}</b>/5 số trúng mỗi đài — đúng như kỳ vọng bốc bừa (~${exp.toFixed(2)}). Minh bạch, không tô vẽ.</p>`;
+}
+
+// ---------- Dò vé ----------
+function initCheck() {
+  const recent = DATES.slice(-120).reverse();
+  $('ckDate').innerHTML = recent.map(d => `<option value="${d}">${fullDate(d)}</option>`).join('');
+  const fillSt = () => {
+    $('ckStation').innerHTML = '<option value="">Tất cả đài trong ngày</option>' +
+      db.draws[$('ckDate').value].map(s => `<option>${esc(s.n)}</option>`).join('');
+  };
+  $('ckDate').onchange = fillSt; fillSt();
+  $('ckBtn').onclick = () => {
+    const tickets = [...$('ckTickets').value.matchAll(/\d+/g)].map(x => x[0]);
+    const out = $('ckResult');
+    if (!tickets.length) { out.innerHTML = '<div class="lose">Đại ca nhập số vé 6 chữ số nhé.</div>'; return; }
+    const date = $('ckDate').value, st = $('ckStation').value;
+    const list = db.draws[date].filter(s => !st || s.n === st);
+    out.innerHTML = tickets.map(t => {
+      if (t.length !== 6) return `<div class="lose"><b>${esc(t)}</b>: số vé phải đủ 6 chữ số.</div>`;
+      const wins = list.flatMap(s => S.checkTicket(t, s.g).map(w => ({ ...w, st: s.n })));
+      if (!wins.length) return `<div class="lose"><b>${t}</b> – Chưa trúng giải nào (${esc(st || 'tất cả đài')}, ${vnDate(date)}). Chúc may mắn lần sau!</div>`;
+      const total = wins.reduce((a, w) => a + w.value, 0);
+      return `<div class="win">🎉 <b>${t}</b> trúng ${wins.length} giải – tổng ~<b>${money(total)}</b><ul>${wins.map(w =>
+        `<li>${esc(w.st)}: <b>${w.name}</b> (${w.num}) – ${money(w.value)}</li>`).join('')}</ul></div>`;
+    }).join('');
+  };
+}
+
+// ---------- Kết quả ----------
+function initResults() {
+  const all = DATES.slice().reverse();
+  $('rsDate').innerHTML = all.map(d => `<option value="${d}">${fullDate(d)}</option>`).join('');
+  const step = k => { const i = $('rsDate').selectedIndex - k; if (i >= 0 && i < all.length) { $('rsDate').selectedIndex = i; renderResults(); } };
+  $('rsDate').onchange = renderResults;
+  $('rsPrev').onclick = () => step(-1);
+  $('rsNext').onclick = () => step(1);
+  renderResults();
+}
+function renderResults() {
+  const list = db.draws[$('rsDate').value];
+  const cls = ['g8', '', '', '', '', '', '', '', 'db'];
+  $('rsTable').innerHTML = `<table class="kq"><tr><th></th>${list.map(s => `<th>${esc(s.n)}<br><small>${esc(s.c)}</small></th>`).join('')}</tr>` +
+    S.PRIZE_NAMES.map((p, i) => `<tr class="${cls[i]}"><td class="prize">${p}</td>${list.map(s => `<td>${s.g[i].map(n => `<div>${n}</div>`).join('')}</td>`).join('')}</tr>`).join('') + '</table>';
+  $('rsLoto').innerHTML = `<h2>Lô tô (2 số cuối) theo đầu</h2><table><tr><th>Đầu</th>${list.map(s => `<th>${esc(s.n)}</th>`).join('')}</tr>` +
+    Array.from({ length: 10 }, (_, h) => `<tr><td><b>${h}</b></td>${list.map(s => `<td>${S.tails(s.g).filter(t => t[0] == h).map(t => t[1]).sort().join(', ')}</td>`).join('')}</tr>`).join('') + '</table>';
+}
+
+// ---------- Thống kê ----------
+function initStats() {
+  const names = Object.keys(MAP).sort((a, b) => a.localeCompare(b, 'vi'));
+  const todayNames = S.stationsOn(db, TODAY);
+  $('stStation').innerHTML = names.map(n => `<option ${n === todayNames[0] ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  $('stStation').onchange = $('stWindow').onchange = renderStats;
+  renderStats();
+}
+function renderStats() {
+  const name = $('stStation').value, w = +$('stWindow').value;
+  const all = MAP[name] || [];
+  const hist = w ? all.slice(-w) : all;
+  const f = S.freq(hist), g = S.gan(all);
+  const vals = Object.values(f), max = Math.max(...vals), min = Math.min(...vals);
+  $('stInfo').textContent = `${hist.length} kỳ quay (${vnDate(hist[0]?.date || '0000-00-00')} → ${vnDate(hist.at(-1)?.date || '0000-00-00')}), ${hist.length * 18} lô. Trung bình mỗi số về ${(hist.length * 18 / 100).toFixed(1)} lần.`;
+  $('stHeat').innerHTML = S.NUMS.map(n => {
+    const t = max === min ? 0.5 : (f[n] - min) / (max - min);
+    const bg = `hsl(${220 - t * 200},70%,${92 - t * 42}%)`;
+    return `<div style="background:${bg};color:${t > .6 ? '#fff' : '#1d2433'}" title="${n}: ${f[n]} lần, ${g[n]} kỳ chưa về">${n}<small>${f[n]}</small></div>`;
+  }).join('');
+  const tbl = rows => `<table class="list">${rows.map(([n, v, sub]) => `<tr><td><span class="chip">${n}</span></td><td>${v}</td><td class="muted small">${sub || ''}</td></tr>`).join('')}</table>`;
+  $('stHot').innerHTML = tbl(topK(f, 8).map(([n, c]) => [n, c + ' lần', g[n] + ' kỳ chưa về']));
+  $('stCold').innerHTML = tbl(topK(f, 8, 1).map(([n, c]) => [n, c + ' lần', g[n] + ' kỳ chưa về']));
+  $('stGan').innerHTML = tbl(topK(g, 8).map(([n, c]) => [n, c + ' kỳ', f[n] + ' lần']));
+  const head = Array(10).fill(0), tail = Array(10).fill(0);
+  for (const n of S.NUMS) { head[n[0]] += f[n]; tail[n[1]] += f[n]; }
+  const hmax = Math.max(...head, ...tail);
+  $('stHeadTail').innerHTML = `<table class="list"><tr><th>Số</th><th>Đầu</th><th>Đuôi</th></tr>${head.map((h, i) =>
+    `<tr><td><b>${i}</b></td><td><div class="bar" style="width:${h / hmax * 100}%"></div>${h}</td><td><div class="bar" style="width:${tail[i] / hmax * 100}%;background:var(--green)"></div>${tail[i]}</td></tr>`).join('')}</table>`;
+  const c = S.chiSquare(f);
+  $('stChi').innerHTML = c.total < 500 ? 'Cần thêm dữ liệu để kiểm tra độ ngẫu nhiên.' :
+    `<b>Kiểm tra độ ngẫu nhiên (chi-bình phương):</b> p = ${c.p.toFixed(3)}. ` + (c.p > 0.05
+      ? `<span class="good">Phân bố các cặp số giống hệt ngẫu nhiên</span> – chênh lệch nhiều/ít ở trên chỉ là dao động bình thường, không phải "cầu".`
+      : `<span class="bad">Có độ lệch đáng chú ý</span> – nhưng với 21 đài × nhiều phạm vi, thỉnh thoảng gặp p nhỏ là bình thường; cần thêm dữ liệu trước khi kết luận.`);
+}
+
+// ---------- Kiểm chứng ----------
+let proofCache = {};
+function initProof() {
+  Object.keys(MAP).sort((a, b) => a.localeCompare(b, 'vi')).forEach(n => $('pfStation').insertAdjacentHTML('beforeend', `<option>${esc(n)}</option>`));
+  $('pfStation').onchange = renderProof;
+}
+function renderProof() {
+  const st = $('pfStation').value;
+  const map = st ? { [st]: MAP[st] } : MAP;
+  if (!proofCache[st]) {
+    $('pfTable').innerHTML = '<p class="muted">Đang tính…</p>';
+    setTimeout(() => {
+      const exp = S.expectedRandom(map, 10);
+      const rows = Object.entries(S.STRATEGIES).map(([k, s]) => ({ k, name: s.name, ...S.backtest(map, k, 10) }));
+      proofCache[st] = { exp, rows };
+      renderProof();
+    }, 30);
+    return;
+  }
+  const { exp, rows } = proofCache[st];
+  $('pfTable').innerHTML = `<table><tr><th>Chiến lược (chọn 10 số/kỳ)</th><th>Số kỳ thử</th><th>TB trúng / 10 số</th><th>Kỳ có ≥1 số trúng</th><th>So với bốc bừa</th></tr>` +
+    rows.map(r => {
+      const diff = r.mean - exp, same = Math.abs(diff) <= r.ci;
+      return `<tr><td style="text-align:left">${r.name}</td><td>${r.n.toLocaleString('vi-VN')}</td><td><b>${r.mean.toFixed(2)}</b> ± ${r.ci.toFixed(2)}</td><td>${(r.anyHit * 100).toFixed(1)}%</td>
+        <td class="${same ? '' : diff > 0 ? 'good' : 'bad'}">${same ? 'Ngang nhau' : (diff > 0 ? 'Hơn ' : 'Kém ') + Math.abs(diff).toFixed(2)}</td></tr>`;
+    }).join('') + `<tr><td style="text-align:left"><i>Lý thuyết: bốc bừa 10 số</i></td><td>–</td><td><b>${exp.toFixed(2)}</b></td><td>~${((1 - (1 - exp / 10) ** 10) * 100).toFixed(0)}%</td><td>Mốc chuẩn</td></tr></table>`;
+  const beaters = rows.filter(r => r.k !== 'random' && r.mean - exp > r.ci);
+  $('pfVerdict').innerHTML = beaters.length
+    ? `Có chiến lược nhỉnh hơn bốc bừa trong mẫu này (${beaters.map(r => r.name).join(', ')}). Với nhiều chiến lược × nhiều đài, chuyện này có thể xảy ra do may rủi – cần theo dõi thêm trước khi tin.`
+    : `<b>Kết luận:</b> Không chiến lược thống kê nào trúng nhiều hơn bốc bừa một cách đáng kể (khoảng ± là sai số 95%). Vì vậy, "số may mắn" trên trang được bốc ngẫu nhiên – trung thực và nhanh gọn như mọi phương pháp khác.`;
+}
+
+init();
