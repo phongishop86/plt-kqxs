@@ -1,5 +1,7 @@
 # PLT Xổ Số – Miền Nam
 
+Repo: `phongishop86/plt-kqxs` · Tên miền: **https://kqxs.phatloctech.vn**
+
 Web dò vé số, kết quả, thống kê và gợi ý con số hằng ngày cho Xổ số Miền Nam – by **Phát Lộc Tech** (phatloctech.vn).
 
 ## Cấu trúc
