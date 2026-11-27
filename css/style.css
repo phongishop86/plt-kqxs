@@ -91,3 +91,5 @@ input[type=date]{min-width:150px;cursor:pointer}
 .balls.sm .ball{width:28px;height:28px;font-size:.85rem;background:radial-gradient(circle at 8px 8px,#8fa3e8,var(--navy))}
 .ball.sm1{width:26px;height:26px;font-size:.8rem}
 .vlgame{margin-bottom:8px}
+.kq.mb{max-width:620px;margin:0 auto} .kq.mb td div{display:inline-block;margin:2px 9px}
+.datebar{margin-top:6px} .datebar input{background:#fff} .btn.sm{padding:5px 10px}

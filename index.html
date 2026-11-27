@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PLT Xổ Số – Dò vé số Miền Nam, thống kê & gợi ý hôm nay | Phát Lộc Tech</title>
-<meta name="description" content="Dò vé số Miền Nam nhanh, xem kết quả XSMN, thống kê lô gan, tần suất và gợi ý con số mỗi ngày. Miễn phí – bởi Phát Lộc Tech.">
-<meta property="og:title" content="PLT Xổ Số – Dò vé & thống kê XSMN">
+<title>PLT Xổ Số – KQXS hôm nay 3 miền, Vietlott, dò vé nhanh | Phát Lộc Tech</title>
+<meta name="description" content="Kết quả xổ số hôm nay XSMN, XSMT, XSMB, Vietlott Mega 6/45, Power 6/55. Dò vé nhanh, thống kê tần suất, lô gan. Miễn phí – bởi Phát Lộc Tech.">
+<meta property="og:title" content="PLT Xổ Số – KQXS 3 miền & Vietlott">
 <meta property="og:description" content="Dò vé số Miền Nam, kết quả, thống kê và gợi ý con số hôm nay. Miễn phí.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#1F2F6B">
@@ -18,33 +18,41 @@
 <header class="top">
   <a class="brand" href="https://www.phatloctech.vn" target="_blank" rel="noopener">
     <img class="logo" src="/img/logo-128.png" alt="KQXS" width="46" height="46">
-    <span><strong>PLT Xổ Số</strong><small>Miền Nam · by Phát Lộc Tech</small></span>
+    <span><strong>PLT Xổ Số</strong><small>3 miền & Vietlott · by Phát Lộc Tech</small></span>
   </a>
   <span id="updated" class="muted"></span>
 </header>
 
 <nav class="tabs" role="tablist">
-  <button data-tab="today" class="active">Hôm nay</button>
-  <button data-tab="check">Dò vé</button>
-  <button data-tab="results">Kết quả</button>
+  <button data-tab="mn">XSMN</button>
+  <button data-tab="mt">XSMT</button>
+  <button data-tab="mb">XSMB</button>
   <button data-tab="vietlott">Vietlott</button>
   <button data-tab="stats">Thống kê</button>
-  <button data-tab="proof">Kiểm chứng</button>
+  <button data-tab="check">Dò vé nhanh</button>
 </nav>
 
 <main>
   <div id="loading" class="card">Đang tải dữ liệu…</div>
 
-  <!-- HÔM NAY -->
-  <section id="tab-today" class="tab active" hidden>
+  <!-- KẾT QUẢ 3 MIỀN (dùng chung) -->
+  <section id="tab-kq" class="tab" hidden>
     <div class="hero">
-      <div class="row between"><h1 id="todayTitle">Gợi ý hôm nay</h1><span id="todayStations" class="small"></span></div>
-      <p class="tiny">🎲 Số bốc <b>ngẫu nhiên</b> theo ngày, chỉ để vui · <a href="#proof" data-go="proof">Vì sao?</a></p>
+      <div class="row between"><h1 id="kqTitle">Kết quả</h1><span id="kqStatus" class="small"></span></div>
+      <div class="row datebar">
+        <button class="btn ghost sm" id="kqPrev" title="Kỳ trước">◀</button>
+        <input type="date" id="kqDate">
+        <button class="btn ghost sm" id="kqNext" title="Kỳ sau">▶</button>
+        <small id="kqDow" class="dow"></small>
+      </div>
     </div>
-    <div id="todayCards" class="grid"></div>
+    <div class="card"><div id="kqTable" class="scroll"></div></div>
+    <details class="card"><summary>🔢 Lô tô (2 số cuối) theo đầu</summary><div id="kqLoto" class="scroll"></div></details>
     <div class="card">
-      <div class="row between"><h2 id="tmrTitle">🔮 Gợi ý vui ngày mai</h2><span id="tmrStations" class="small muted"></span></div>
-      <div id="tmrCards"></div>
+      <div class="row between"><h2>🎲 Gợi ý vui hôm nay</h2><span class="small muted">Bốc ngẫu nhiên, chỉ để vui · <a href="#stats" data-go="stats">Vì sao?</a></span></div>
+      <div id="kqToday"></div>
+      <div class="row between"><h2>🔮 Gợi ý vui ngày mai</h2><span id="kqTmrDate" class="small muted"></span></div>
+      <div id="kqTmr"></div>
     </div>
     <details class="card">
       <summary>📊 Gợi ý hôm qua trúng bao nhiêu?</summary>
@@ -60,39 +68,6 @@
     </details>
   </section>
 
-  <!-- DÒ VÉ -->
-  <section id="tab-check" class="tab" hidden>
-    <div class="card">
-      <h1>Dò vé số</h1>
-      <div class="form">
-        <label>Ngày quay <input type="date" id="ckDate"><small id="ckDow" class="dow"></small></label>
-        <label>Đài <select id="ckStation"></select></label>
-      </div>
-      <label class="block">Số vé (6 số, mỗi dòng 1 vé – dò được nhiều vé cùng lúc)
-        <textarea id="ckTickets" rows="4" inputmode="numeric" placeholder="Ví dụ: 830055"></textarea>
-      </label>
-      <button id="ckBtn" class="btn big">🔍 Dò ngay</button>
-      <div id="ckResult"></div>
-      <p class="muted small">Tiền thưởng theo cơ cấu vé 10.000đ, chỉ để tham khảo. Vui lòng đối chiếu vé tại đại lý/công ty xổ số. Vé trúng nhận thưởng trong 30 ngày.</p>
-    </div>
-  </section>
-
-  <!-- KẾT QUẢ -->
-  <section id="tab-results" class="tab" hidden>
-    <div class="card">
-      <div class="row between">
-        <h1>Kết quả XSMN</h1>
-        <div class="row">
-          <button class="btn ghost" id="rsPrev">◀</button>
-          <label class="datebox"><input type="date" id="rsDate"><small id="rsDow" class="dow"></small></label>
-          <button class="btn ghost" id="rsNext">▶</button>
-        </div>
-      </div>
-      <div id="rsTable" class="scroll"></div>
-      <div id="rsLoto" class="scroll"></div>
-    </div>
-  </section>
-
   <!-- VIETLOTT -->
   <section id="tab-vietlott" class="tab" hidden>
     <div class="row seg vlgame" id="vlGame">
@@ -104,17 +79,7 @@
       <div class="card" id="vlLatest"></div>
       <div class="card" id="vlNext"></div>
     </div>
-    <div class="card">
-      <h2>Dò vé Vietlott</h2>
-      <div class="form">
-        <label>Ngày quay <input type="date" id="vlDate"><small id="vlDow" class="dow"></small></label>
-      </div>
-      <label class="block">Dãy 6 số (mỗi dòng 1 vé, cách nhau bằng dấu cách)
-        <textarea id="vlTickets" rows="3" inputmode="numeric" placeholder="Ví dụ: 05 23 27 35 38 45"></textarea>
-      </label>
-      <button id="vlBtn" class="btn big">🔍 Dò vé</button>
-      <div id="vlResult"></div>
-    </div>
+    <p class="small"><a href="#check" data-go="check">🔍 Dò vé Vietlott</a></p>
     <div class="card">
       <div class="row between">
         <h2>Tần suất</h2>
@@ -137,17 +102,20 @@
     <div class="card">
       <h1>Thống kê lô (2 số cuối)</h1>
       <div class="form">
+        <label>Miền
+          <select id="stRegion"><option value="mn">Miền Nam</option><option value="mt">Miền Trung</option><option value="mb">Miền Bắc</option></select>
+        </label>
         <label>Đài <select id="stStation"></select></label>
         <label>Phạm vi
           <select id="stWindow">
             <option value="30">30 kỳ gần</option>
-            <option value="52" selected>52 kỳ (~1 năm)</option>
-            <option value="104">104 kỳ (~2 năm)</option>
+            <option value="52" selected>52 kỳ</option>
+            <option value="104">104 kỳ</option>
             <option value="0">Toàn bộ</option>
           </select>
         </label>
       </div>
-      <p id="stInfo" class="muted"></p>
+      <p id="stInfo" class="muted small"></p>
       <div class="row between">
         <h2>Tần suất 00–99</h2>
         <div class="row seg" id="stView">
@@ -166,25 +134,40 @@
       </div>
       <div id="stChi" class="note"></div>
     </div>
-  </section>
-
-  <!-- KIỂM CHỨNG -->
-  <section id="tab-proof" class="tab" hidden>
-    <div class="card">
-      <h1>Kiểm chứng: thống kê có giúp trúng nhiều hơn?</h1>
-      <p>Cách thử: với <b>mỗi kỳ quay trong quá khứ</b>, mỗi chiến lược chọn 10 cặp số <b>chỉ dựa vào dữ liệu trước kỳ đó</b>, rồi đếm xem trúng mấy số trong 18 lô của kỳ đó. So với chọn ngẫu nhiên.</p>
-      <div class="form"><label>Đài <select id="pfStation"><option value="">Tất cả đài</option></select></label></div>
+    <details class="card" id="proofBox">
+      <summary>🧪 Kiểm chứng: thống kê có giúp trúng nhiều hơn?</summary>
+      <p class="small">Với <b>mỗi kỳ quay trong quá khứ</b>, mỗi chiến lược chọn 10 cặp số <b>chỉ dựa vào dữ liệu trước kỳ đó</b>, rồi đếm số trúng trong các lô của kỳ đó, so với bốc bừa.</p>
+      <div class="form"><label>Phạm vi <select id="pfStation"></select></label></div>
       <div id="pfTable" class="scroll"></div>
       <div id="pfVerdict" class="note"></div>
-      <details>
-        <summary>Vì sao lại như vậy?</summary>
-        <ul>
-          <li>Mỗi kỳ quay độc lập: lồng cầu không "nhớ" số nào đã ra hay lâu chưa ra.</li>
-          <li>Số "gan" lâu chưa về <b>không</b> dễ về hơn; số "nóng" <b>không</b> có đà.</li>
-          <li>Chênh lệch tần suất giữa các số (vd 1,08% so với 1%) là dao động bình thường của dữ liệu ngẫu nhiên.</li>
-          <li>Kỳ vọng mỗi tờ vé 10.000đ chỉ thu về trung bình khoảng 5.000đ (tổng giải thưởng ≈ 50% tiền bán vé). Hãy chơi cho vui, trong khả năng.</li>
-        </ul>
-      </details>
+      <ul class="small">
+        <li>Mỗi kỳ quay độc lập: lồng cầu không "nhớ" số nào đã ra hay lâu chưa ra.</li>
+        <li>Số "gan" <b>không</b> dễ về hơn; số "nóng" <b>không</b> có đà.</li>
+        <li>Tổng giải thưởng ≈ 50% tiền bán vé: mỗi tờ 10.000đ trung bình thu về khoảng 5.000đ. Hãy chơi cho vui, trong khả năng.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- DÒ VÉ NHANH -->
+  <section id="tab-check" class="tab" hidden>
+    <div class="card">
+      <h1>Dò vé nhanh</h1>
+      <div class="form">
+        <label>Loại vé
+          <select id="ckType">
+            <option value="mn">XSMN (6 số)</option><option value="mt">XSMT (6 số)</option><option value="mb">XSMB (5 số)</option>
+            <option value="mega645">Vietlott Mega 6/45</option><option value="power655">Vietlott Power 6/55</option>
+          </select>
+        </label>
+        <label>Ngày quay <input type="date" id="ckDate"><small id="ckDow" class="dow"></small></label>
+        <label id="ckStWrap">Đài <select id="ckStation"></select></label>
+      </div>
+      <label class="block"><span id="ckHint">Số vé – mỗi dòng 1 vé, dò nhiều vé cùng lúc</span>
+        <textarea id="ckTickets" rows="4" inputmode="numeric"></textarea>
+      </label>
+      <button id="ckBtn" class="btn big">🔍 Dò ngay</button>
+      <div id="ckResult"></div>
+      <p class="muted small">Tiền thưởng theo cơ cấu vé 10.000đ (Vietlott theo giá trị giải từng kỳ), chỉ để tham khảo. Vui lòng đối chiếu vé tại đại lý. Vé trúng nhận thưởng trong 30 ngày (Vietlott 60 ngày).</p>
     </div>
   </section>
 </main>

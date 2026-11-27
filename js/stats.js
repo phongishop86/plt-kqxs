@@ -6,6 +6,15 @@ export const PRIZE_VALUE = [100000, 200000, 400000, 1000000, 3000000, 10000000, 
 export const PHU_DB = 50000000;
 export const KHUYEN_KHICH = 6000000;
 
+// Thông tin 3 miền. Dữ liệu mỗi đài lưu giải nhỏ trước, ĐB cuối cùng.
+export const REGIONS = {
+  mn: { label: 'XSMN', full: 'Miền Nam', file: 'xsmn', time: '16h15', ready: 16 * 60 + 40, prizes: PRIZE_NAMES, values: PRIZE_VALUE, len: 6 },
+  mt: { label: 'XSMT', full: 'Miền Trung', file: 'xsmt', time: '17h15', ready: 17 * 60 + 40, prizes: PRIZE_NAMES, values: PRIZE_VALUE, len: 6 },
+  mb: { label: 'XSMB', full: 'Miền Bắc', file: 'xsmb', time: '18h15', ready: 18 * 60 + 40, len: 5,
+    prizes: ['Giải bảy', 'Giải sáu', 'Giải năm', 'Giải tư', 'Giải ba', 'Giải nhì', 'Giải nhất', 'Đặc biệt'],
+    values: [40000, 100000, 200000, 400000, 1000000, 5000000, 10000000, null] },
+};
+
 export const pad2 = n => String(n).padStart(2, '0');
 export const NUMS = Array.from({ length: 100 }, (_, i) => pad2(i));
 
@@ -80,8 +89,8 @@ export function luckyTicket(seedStr) {
 }
 
 // Gợi ý trong ngày cho 1 đài
-export function dailyPicks(date, station, k = 5) {
-  return { lucky: pickRandom(`${date}|${station}`, k), ticket: luckyTicket(`${date}|${station}`) };
+export function dailyPicks(date, station, k = 5, len = 6) {
+  return { lucky: pickRandom(`${date}|${station}`, k), ticket: luckyTicket(`${date}|${station}`).slice(6 - len) };
 }
 
 const topBy = (obj, k, dir = -1) =>
@@ -138,8 +147,21 @@ function normCdf(z) {
   return z > 0 ? 1 - p : p;
 }
 
-// ===== Dò vé 6 số =====
-export function checkTicket(ticket, g) {
+// ===== Dò vé =====
+// Miền Bắc: vé 5 số; ĐB còn phụ thuộc ký hiệu vé nên không ghi tiền
+function checkTicketMB(ticket, g) {
+  const R = REGIONS.mb, wins = [], db = g[7][0];
+  g.forEach((nums, i) => {
+    if (i === 7) return;
+    for (const num of nums) if (ticket.endsWith(num)) wins.push({ name: R.prizes[i], num, value: R.values[i] });
+  });
+  if (ticket === db) wins.push({ name: 'Trùng 5 số Đặc biệt – ĐB hoặc phụ ĐB tùy ký hiệu vé, đối chiếu tại đại lý', num: db, value: 0 });
+  else if (ticket.slice(-2) === db.slice(-2)) wins.push({ name: 'Giải khuyến khích (2 số cuối ĐB)', num: db, value: 40000 });
+  return wins;
+}
+
+export function checkTicket(ticket, g, region = 'mn') {
+  if (region === 'mb') return checkTicketMB(ticket, g);
   const wins = [];
   const db = g[8][0];
   g.forEach((nums, i) => {
