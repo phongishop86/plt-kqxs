@@ -6,6 +6,6 @@
   "description": "PLT Xổ Số – dò vé, kết quả, thống kê XSMN (Phát Lộc Tech)",
   "scripts": {
     "crawl": "node scripts/crawl.mjs && node scripts/crawl-vietlott.mjs",
-    "test": "node test/parse.test.mjs && node test/vietlott.test.mjs && node test/make-fake.mjs 2026-11-27 /tmp/fake.json && node test/stats.test.mjs /tmp/fake.json"
+    "test": "node test/parse.test.mjs && node test/vietlott.test.mjs && node test/mb.test.mjs && node test/make-fake.mjs 2026-11-27 /tmp/fake.json && node test/stats.test.mjs /tmp/fake.json"
   }
 }

@@ -2,9 +2,10 @@ name: Cập nhật kết quả XSMN
 
 on:
   schedule:
-    - cron: '50 9 * * *'   # 16:50 giờ VN
-    - cron: '30 10 * * *'  # 17:30 giờ VN (chạy bù nếu lần đầu lỗi)
-    - cron: '45 11 * * *'  # 18:45 giờ VN (Vietlott quay 18:00)
+    - cron: '50 9 * * *'   # 16:50 giờ VN (XSMN)
+    - cron: '50 10 * * *'  # 17:50 giờ VN (XSMT)
+    - cron: '50 11 * * *'  # 18:50 giờ VN (XSMB, Vietlott)
+    - cron: '20 12 * * *'  # 19:20 giờ VN (chạy bù)
     - cron: '0 1 * * *'    # 08:00 giờ VN (bù ngày hôm trước)
   workflow_dispatch:
   push:                    # tự chạy khi sửa bộ lấy dữ liệu (bot commit data/ không kích hoạt lại)
@@ -27,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Lấy dữ liệu XSMN
+      - name: Lấy dữ liệu XSMN, XSMT, XSMB
         run: node scripts/crawl.mjs
       - name: Lấy dữ liệu Vietlott
         run: node scripts/crawl-vietlott.mjs
