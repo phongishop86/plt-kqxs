@@ -54,28 +54,24 @@ const topK = (obj, k, dir = -1) => Object.entries(obj).sort((a, b) => dir * (a[1
 function renderToday() {
   const names = S.stationsOn(db, TODAY);
   const res = db.draws[TODAY];
-  $('todayTitle').textContent = 'Gợi ý ' + fullDate(TODAY);
-  $('todayStations').textContent = names.length ? `${names.length} đài quay hôm nay: ${names.join(' · ')}` + (res ? ' — đã có kết quả' : ' — quay lúc 16h15') : 'Chưa xác định được lịch quay hôm nay.';
+  $('todayTitle').textContent = 'Hôm nay ' + fullDate(TODAY);
+  $('todayStations').textContent = names.length ? (res ? '✅ Đã có kết quả' : '⏰ Quay lúc 16h15') : '';
   const share = [`🎲 PLT Xổ Số – ${fullDate(TODAY)}`];
   $('todayCards').innerHTML = names.map(name => {
     const hist = histBefore(name, TODAY);
     const p = S.dailyPicks(TODAY, name);
-    const hot = topK(S.freq(hist.slice(-52)), 5);
+    const hot = topK(S.freq(hist.slice(-52)), 4);
     const gan = topK(S.gan(hist), 3);
     const r = res && res.find(s => s.n === name);
     const set = r ? new Set(S.tails(r.g)) : null;
-    const chip = (n, cls = '') => `<span class="chip ${cls} ${set && set.has(n) ? 'hit' : ''}">${n}</span>`;
-    share.push(`• ${name}: ${p.lucky.join(' ')} | vé gợi ý ${p.ticket}`);
+    const hit = n => (set && set.has(n) ? 'hit' : '');
+    share.push(`• ${name}: ${p.lucky.join(' ')} | vé ${p.ticket}`);
     return `<div class="card st-card">
-      <h3>${esc(name)}</h3><div class="code">${esc(hist.at(-1)?.c || '')} · ${hist.length} kỳ dữ liệu</div>
-      <div class="label">🎯 Số may mắn hôm nay</div>
-      <div class="chips">${p.lucky.map(n => chip(n, 'lucky')).join('')}</div>
-      <div class="label">🎫 Vé gợi ý</div><div class="ticket">${p.ticket}</div>
-      <div class="label">🔥 Về nhiều 52 kỳ gần (tham khảo)</div>
-      <div class="chips">${hot.map(([n, c]) => `<span class="chip ${set && set.has(n) ? 'hit' : ''}">${n}<small>${c}</small></span>`).join('')}</div>
-      <div class="label">⏳ Lâu chưa về</div>
-      <div class="chips">${gan.map(([n, c]) => `<span class="chip ${set && set.has(n) ? 'hit' : ''}">${n}<small>${c} kỳ</small></span>`).join('')}</div>
-      ${r ? `<div class="label">Kết quả: G8 <b>${r.g[0][0]}</b> · ĐB <b>${r.g[8][0]}</b> (số xanh = đã về)</div>` : ''}
+      <div class="row between"><h3>${esc(name)} <span class="code">${esc(hist.at(-1)?.c || '')}</span></h3><span class="ticket" title="Vé gợi ý">🎫 ${p.ticket}</span></div>
+      <div class="chips">${p.lucky.map(n => `<span class="chip lucky ${hit(n)}">${n}</span>`).join('')}</div>
+      <div class="mini"><span title="Về nhiều 52 kỳ gần">🔥 ${hot.map(([n]) => `<b class="${hit(n)}">${n}</b>`).join(' ')}</span>
+        <span title="Lâu chưa về">⏳ ${gan.map(([n, c]) => `<b class="${hit(n)}">${n}</b><sub>${c}</sub>`).join(' ')}</span></div>
+      ${r ? `<div class="mini">KQ: G8 <b>${r.g[0][0]}</b> · ĐB <b class="db">${r.g[8][0]}</b></div>` : ''}
     </div>`;
   }).join('');
   share.push('Dò vé & xem thống kê miễn phí: ' + location.origin, 'Gợi ý mang tính giải trí. Phát Lộc Tech – 0932 685 794');
@@ -85,7 +81,20 @@ function renderToday() {
     $('copyShare').textContent = '✅ Đã chép';
     setTimeout(() => ($('copyShare').textContent = '📋 Sao chép'), 1500);
   };
+  renderTomorrow();
   renderYesterday();
+}
+
+// Gợi ý vui cho ngày mai: cùng thuật toán bốc ngẫu nhiên theo ngày => mai mở trang sẽ thấy đúng các số này
+function renderTomorrow() {
+  const d = S.addDays(TODAY, 1);
+  const names = S.stationsOn(db, d);
+  $('tmrTitle').textContent = '🔮 Gợi ý vui ngày mai';
+  $('tmrStations').textContent = fullDate(d);
+  $('tmrCards').innerHTML = names.length ? `<table class="tmr">${names.map(name => {
+    const p = S.dailyPicks(d, name);
+    return `<tr><td class="nm">${esc(name)}</td><td>${p.lucky.map(n => `<span class="chip">${n}</span>`).join('')}</td><td class="tk">${p.ticket}</td></tr>`;
+  }).join('')}</table>` : '<p class="muted small">Chưa xác định lịch quay ngày mai.</p>';
 }
 
 function renderYesterday() {

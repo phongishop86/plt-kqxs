@@ -36,24 +36,27 @@
 
   <!-- HÔM NAY -->
   <section id="tab-today" class="tab active" hidden>
-    <div class="card hero">
-      <h1 id="todayTitle">Gợi ý hôm nay</h1>
-      <p id="todayStations" class="muted"></p>
-      <p class="note">🎲 Con số gợi ý được bốc <b>ngẫu nhiên</b> theo ngày (ai mở cũng thấy giống nhau). Thống kê bên dưới chỉ để tham khảo – xem tab <a href="#proof" data-go="proof">Kiểm chứng</a>: trên toàn bộ dữ liệu, chưa cách chọn số nào hơn bốc ngẫu nhiên.</p>
+    <div class="hero">
+      <div class="row between"><h1 id="todayTitle">Gợi ý hôm nay</h1><span id="todayStations" class="small"></span></div>
+      <p class="tiny">🎲 Số bốc <b>ngẫu nhiên</b> theo ngày, chỉ để vui · <a href="#proof" data-go="proof">Vì sao?</a></p>
     </div>
     <div id="todayCards" class="grid"></div>
     <div class="card">
-      <h2>Gợi ý hôm qua trúng bao nhiêu?</h2>
-      <div id="yesterday"></div>
+      <div class="row between"><h2 id="tmrTitle">🔮 Gợi ý vui ngày mai</h2><span id="tmrStations" class="small muted"></span></div>
+      <div id="tmrCards"></div>
     </div>
-    <div class="card share">
-      <h2>Chia sẻ qua Zalo</h2>
+    <details class="card">
+      <summary>📊 Gợi ý hôm qua trúng bao nhiêu?</summary>
+      <div id="yesterday"></div>
+    </details>
+    <details class="card share">
+      <summary>💬 Chia sẻ qua Zalo</summary>
       <textarea id="shareText" rows="7" readonly></textarea>
       <div class="row">
         <button id="copyShare" class="btn">📋 Sao chép</button>
-        <a class="btn ghost" href="https://zalo.me/0932685794" target="_blank" rel="noopener">💬 Zalo Phát Lộc Tech</a>
+        <a class="btn ghost" href="https://zalo.me/0932685794" target="_blank" rel="noopener">Zalo Phát Lộc Tech</a>
       </div>
-    </div>
+    </details>
   </section>
 
   <!-- DÒ VÉ -->
