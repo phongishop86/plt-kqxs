@@ -120,19 +120,30 @@ function renderYesterday() {
 }
 
 // ---------- Dò vé ----------
-function initCheck() {
-  const recent = DATES.slice(-120).reverse();
-  $('ckDate').innerHTML = recent.map(d => `<option value="${d}">${fullDate(d)}</option>`).join('');
-  const fillSt = () => {
-    $('ckStation').innerHTML = '<option value="">Tất cả đài trong ngày</option>' +
-      db.draws[$('ckDate').value].map(s => `<option>${esc(s.n)}</option>`).join('');
+// Ô chọn ngày dạng lịch, giới hạn trong khoảng có dữ liệu
+function setupDate(input, dowEl, onChange) {
+  input.min = DATES[0]; input.max = DATES.at(-1); input.value = DATES.at(-1);
+  const upd = () => {
+    const v = input.value;
+    dowEl.textContent = !v ? '' : db.draws[v] ? DOW[S.weekday(v)] : '⚠ Chưa có kết quả ngày này';
+    dowEl.classList.toggle('warn', !!v && !db.draws[v]);
+    onChange(v);
   };
-  $('ckDate').onchange = fillSt; fillSt();
+  input.addEventListener('change', upd);
+  upd();
+}
+
+function initCheck() {
+  setupDate($('ckDate'), $('ckDow'), d => {
+    $('ckStation').innerHTML = '<option value="">Tất cả đài trong ngày</option>' +
+      (db.draws[d] || []).map(s => `<option>${esc(s.n)}</option>`).join('');
+  });
   $('ckBtn').onclick = () => {
     const tickets = [...$('ckTickets').value.matchAll(/\d+/g)].map(x => x[0]);
     const out = $('ckResult');
     if (!tickets.length) { out.innerHTML = '<div class="lose">Đại ca nhập số vé 6 chữ số nhé.</div>'; return; }
     const date = $('ckDate').value, st = $('ckStation').value;
+    if (!db.draws[date]) { out.innerHTML = '<div class="lose">Ngày này chưa có kết quả, đại ca chọn ngày khác trên lịch nhé.</div>'; return; }
     const list = db.draws[date].filter(s => !st || s.n === st);
     out.innerHTML = tickets.map(t => {
       if (t.length !== 6) return `<div class="lose"><b>${esc(t)}</b>: số vé phải đủ 6 chữ số.</div>`;
@@ -147,16 +158,18 @@ function initCheck() {
 
 // ---------- Kết quả ----------
 function initResults() {
-  const all = DATES.slice().reverse();
-  $('rsDate').innerHTML = all.map(d => `<option value="${d}">${fullDate(d)}</option>`).join('');
-  const step = k => { const i = $('rsDate').selectedIndex - k; if (i >= 0 && i < all.length) { $('rsDate').selectedIndex = i; renderResults(); } };
-  $('rsDate').onchange = renderResults;
+  const step = k => {
+    const cur = $('rsDate').value, i = DATES.indexOf(cur);
+    const next = i >= 0 ? DATES[i + k] : (k < 0 ? DATES.filter(d => d < cur).at(-1) : DATES.find(d => d > cur));
+    if (next) { $('rsDate').value = next; $('rsDate').dispatchEvent(new Event('change')); }
+  };
   $('rsPrev').onclick = () => step(-1);
   $('rsNext').onclick = () => step(1);
-  renderResults();
+  setupDate($('rsDate'), $('rsDow'), renderResults);
 }
 function renderResults() {
   const list = db.draws[$('rsDate').value];
+  if (!list) { $('rsTable').innerHTML = '<p class="muted">Ngày này chưa có kết quả.</p>'; $('rsLoto').innerHTML = ''; return; }
   const cls = ['g8', '', '', '', '', '', '', '', 'db'];
   $('rsTable').innerHTML = `<table class="kq"><tr><th></th>${list.map(s => `<th>${esc(s.n)}<br><small>${esc(s.c)}</small></th>`).join('')}</tr>` +
     S.PRIZE_NAMES.map((p, i) => `<tr class="${cls[i]}"><td class="prize">${p}</td>${list.map(s => `<td>${s.g[i].map(n => `<div>${n}</div>`).join('')}</td>`).join('')}</tr>`).join('') + '</table>';

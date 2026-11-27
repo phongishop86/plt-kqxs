@@ -64,7 +64,7 @@
     <div class="card">
       <h1>Dò vé số</h1>
       <div class="form">
-        <label>Ngày quay <select id="ckDate"></select></label>
+        <label>Ngày quay <input type="date" id="ckDate"><small id="ckDow" class="dow"></small></label>
         <label>Đài <select id="ckStation"></select></label>
       </div>
       <label class="block">Số vé (6 số, mỗi dòng 1 vé – dò được nhiều vé cùng lúc)
@@ -83,7 +83,7 @@
         <h1>Kết quả XSMN</h1>
         <div class="row">
           <button class="btn ghost" id="rsPrev">◀</button>
-          <select id="rsDate"></select>
+          <label class="datebox"><input type="date" id="rsDate"><small id="rsDow" class="dow"></small></label>
           <button class="btn ghost" id="rsNext">▶</button>
         </div>
       </div>

@@ -74,3 +74,6 @@ details{margin-top:12px} summary{cursor:pointer;font-weight:600;color:var(--navy
 .tmr .chip{margin:1px;display:inline-block;font-size:.82rem;min-width:26px;padding:1px 5px}
 details.card summary{font-size:.92rem}
 details.card[open] summary{margin-bottom:6px}
+input[type=date]{min-width:150px;cursor:pointer}
+.dow{font-size:.78rem;color:var(--green);font-weight:600} .dow.warn{color:#c0392b}
+.datebox{display:flex;flex-direction:column;align-items:center}
