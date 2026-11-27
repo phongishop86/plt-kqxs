@@ -6,6 +6,9 @@ on:
     - cron: '30 10 * * *'  # 17:30 giờ VN (chạy bù nếu lần đầu lỗi)
     - cron: '0 1 * * *'    # 08:00 giờ VN (bù ngày hôm trước)
   workflow_dispatch:
+  push:                    # tự chạy khi sửa bộ lấy dữ liệu (bot commit data/ không kích hoạt lại)
+    branches: [main]
+    paths: ['scripts/**', '.github/workflows/**']
 
 permissions:
   contents: write
