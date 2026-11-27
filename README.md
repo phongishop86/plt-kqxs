@@ -2,7 +2,7 @@
 
 Repo: `phongishop86/plt-kqxs` · Tên miền: **https://kqxs.phatloctech.vn**
 
-Web dò vé số, kết quả, thống kê và gợi ý con số hằng ngày cho Xổ số Miền Nam – by **Phát Lộc Tech** (phatloctech.vn).
+Web dò vé số, kết quả, thống kê và gợi ý con số hằng ngày cho Xổ số Miền Nam và Vietlott (Mega 6/45, Power 6/55) – by **Phát Lộc Tech** (phatloctech.vn).
 
 ## Cấu trúc
 - `index.html`, `css/`, `js/` – trang tĩnh, chạy trên Vercel (không cần build).

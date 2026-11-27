@@ -33,11 +33,11 @@ jobs:
         run: node scripts/crawl-vietlott.mjs
       - name: Lưu vào repo (Vercel tự deploy lại)
         run: |
-          if git diff --quiet data/; then
+          git add data/
+          if git diff --cached --quiet; then
             echo "Không có dữ liệu mới"; exit 0
           fi
           git config user.name "plt-bot"
           git config user.email "bot@phatloctech.vn"
-          git add data/
           git commit -m "data: cập nhật KQXS $(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)"
           git push

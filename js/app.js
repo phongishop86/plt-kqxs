@@ -1,4 +1,5 @@
 import * as S from './stats.js';
+import * as V from './vietlott.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,6 +40,7 @@ function setupTabs() {
     document.querySelectorAll('.tab').forEach(t => (t.hidden = t.id !== 'tab-' + name));
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     if (name === 'proof') renderProof();
+    if (name === 'vietlott') initVietlott();
   };
   document.querySelectorAll('[data-tab],[data-go]').forEach(b => b.addEventListener('click', e => {
     e.preventDefault(); const n = b.dataset.tab || b.dataset.go; history.replaceState(null, '', '#' + n); show(n); scrollTo(0, 0);
@@ -221,13 +223,13 @@ function renderStats() {
 }
 
 // Biểu đồ cột 100 số (SVG). 5 số cao nhất tô cam, đường nét đứt = mức trung bình
-function barChart(f, g, sort) {
-  const rows = S.NUMS.map(n => [n, f[n]]);
+function barChart(f, g, sort, keys = S.NUMS) {
+  const rows = keys.map(n => [n, f[n]]);
   if (sort === 'desc') rows.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const max = Math.max(...rows.map(r => r[1])) || 1;
-  const avg = rows.reduce((a, r) => a + r[1], 0) / 100;
+  const avg = rows.reduce((a, r) => a + r[1], 0) / rows.length;
   const top = new Set(rows.slice().sort((a, b) => b[1] - a[1]).slice(0, 5).map(r => r[0]));
-  const bw = 15, gap = 3, H = 160, top0 = 18, W = 100 * (bw + gap) + 30;
+  const bw = 15, gap = 3, H = 160, top0 = 18, W = rows.length * (bw + gap) + 30;
   const y = v => top0 + H - (v / max) * H;
   const bars = rows.map(([n, v], i) => {
     const x = 28 + i * (bw + gap), hot = top.has(n);
@@ -239,7 +241,7 @@ function barChart(f, g, sort) {
   const ticks = [0, .5, 1].map(t => Math.round(max * t)).map(v => `<text x="22" y="${y(v) + 3}" class="ax">${v}</text><line x1="26" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="grid"/>`).join('');
   return `<svg class="barsvg" viewBox="0 0 ${W} ${top0 + H + 20}" width="${W}" height="${top0 + H + 20}">${ticks}${bars}
     <line x1="26" x2="${W}" y1="${y(avg)}" y2="${y(avg)}" class="avg"/><text x="${W - 4}" y="${y(avg) - 4}" class="ax" text-anchor="end">TB ${avg.toFixed(1)}</text></svg>
-    <p class="muted small">🟧 5 số về nhiều nhất · nét đứt = mức trung bình. Vuốt ngang để xem hết 100 số.</p>`;
+    <p class="muted small">🟧 5 số về nhiều nhất · nét đứt = mức trung bình. Vuốt ngang để xem hết ${rows.length} số.</p>`;
 }
 
 // ---------- Kiểm chứng ----------
@@ -272,6 +274,97 @@ function renderProof() {
   $('pfVerdict').innerHTML = beaters.length
     ? `Có chiến lược nhỉnh hơn bốc bừa trong mẫu này (${beaters.map(r => r.name).join(', ')}). Với nhiều chiến lược × nhiều đài, chuyện này có thể xảy ra do may rủi – cần theo dõi thêm trước khi tin.`
     : `<b>Kết luận:</b> Không chiến lược thống kê nào trúng nhiều hơn bốc bừa một cách đáng kể (khoảng ± là sai số 95%). Vì vậy, "số may mắn" trên trang được bốc ngẫu nhiên – trung thực và nhanh gọn như mọi phương pháp khác.`;
+}
+
+// ---------- Vietlott ----------
+const VL = { game: 'mega645', data: {}, ready: false };
+async function loadGame(game) {
+  if (!VL.data[game]) {
+    try { VL.data[game] = V.toList(await fetch(`/data/${game}.json`, { cache: 'no-cache' }).then(r => r.json())); }
+    catch { VL.data[game] = []; }
+  }
+  return VL.data[game];
+}
+async function initVietlott() {
+  if (!VL.ready) {
+    VL.ready = true;
+    document.querySelectorAll('#vlGame button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('#vlGame button').forEach(x => x.classList.toggle('on', x === b));
+      VL.game = b.dataset.g; renderVietlott();
+    });
+    $('vlWin').onchange = $('vlSort').onchange = renderVlStats;
+    $('vlDate').addEventListener('change', updVlDow);
+    $('vlBtn').onclick = checkVl;
+  }
+  renderVietlott();
+}
+const balls = (nums, bonus) => nums.map(n => `<span class="ball">${V.p2(n)}</span>`).join('') + (bonus ? `<span class="ball bonus" title="Số đặc biệt">${V.p2(bonus)}</span>` : '');
+function updVlDow() {
+  const list = VL.data[VL.game] || [], v = $('vlDate').value;
+  const ok = list.some(d => d.date === v);
+  $('vlDow').textContent = !v ? '' : ok ? DOW[S.weekday(v)] : '⚠ Không có kỳ quay ngày này';
+  $('vlDow').classList.toggle('warn', !!v && !ok);
+}
+async function renderVietlott() {
+  const game = VL.game, g = V.GAMES[game];
+  const list = await loadGame(game);
+  if (!list.length) { $('vlLatest').innerHTML = '<p class="muted">Đang tải dữ liệu Vietlott lần đầu, vui lòng quay lại sau ít phút.</p>'; $('vlNext').innerHTML = ''; return; }
+  const last = list.at(-1);
+  $('vlInfo').textContent = `${list.length} kỳ · quay ${g.days.map(d => (d ? 'T' + (d + 1) : 'CN')).join(', ')} lúc 18h`;
+  $('vlLatest').innerHTML = `<div class="row between"><h2 style="margin:0">Kỳ #${last.k}</h2><span class="small muted">${fullDate(last.date)}</span></div>
+    <div class="balls">${balls(last.n, last.b)}</div>
+    <table class="list small">${last.p.map((r, i) => `<tr><td style="text-align:left">${g.prizes[i]}</td><td>${r[0].toLocaleString('vi-VN')} vé</td><td style="text-align:right"><b>${money(r[1])}</b></td></tr>`).join('')}</table>`;
+  const next = V.nextDraw(game, TODAY, last.date === TODAY);
+  const sets = [0, 1, 2].map(i => V.pick(`${next}|${game}|${i}`, g.max));
+  $('vlNext').innerHTML = `<div class="row between"><h2 style="margin:0">🔮 Gợi ý vui kỳ tới</h2><span class="small muted">${fullDate(next)}</span></div>
+    ${sets.map(s => `<div class="balls sm">${balls(s)}</div>`).join('')}
+    <p class="small muted">${last.p[0][0] ? `Kỳ #${last.k} có ${last.p[0][0]} vé trúng Jackpot, quỹ kỳ tới quay về mức khởi điểm.` : `Jackpot đang ở <b>${money(last.p[0][1])}</b>, chưa ai trúng.`} · Xác suất trúng Jackpot: <b>1/${V.oneIn(g.max).toLocaleString('vi-VN')}</b>. Số bốc ngẫu nhiên, chỉ để vui.</p>`;
+  const vd = $('vlDate');
+  vd.min = list[0].date; vd.max = last.date; vd.value = last.date; updVlDow();
+  $('vlResult').innerHTML = '';
+  renderVlStats();
+}
+function checkVl() {
+  const game = VL.game, g = V.GAMES[game];
+  const draw = (VL.data[game] || []).find(d => d.date === $('vlDate').value);
+  const out = $('vlResult');
+  if (!draw) { out.innerHTML = '<div class="lose">Ngày này không có kỳ quay ' + g.name + ', đại ca chọn ngày khác trên lịch nhé.</div>'; return; }
+  const lines = $('vlTickets').value.split('\n').map(l => [...l.matchAll(/\d+/g)].map(x => +x[0])).filter(a => a.length);
+  if (!lines.length) { out.innerHTML = '<div class="lose">Nhập dãy 6 số nhé.</div>'; return; }
+  out.innerHTML = lines.map(nums => {
+    const label = nums.map(V.p2).join(' ');
+    if (nums.length !== 6 || new Set(nums).size !== 6 || nums.some(n => n < 1 || n > g.max))
+      return `<div class="lose"><b>${esc(label)}</b>: cần đúng 6 số khác nhau từ 01 đến ${g.max}.</div>`;
+    const r = V.checkTicket(game, nums, draw);
+    const set = new Set(draw.n);
+    const show = nums.map(n => `<span class="chip ${set.has(n) ? 'hit' : ''}">${V.p2(n)}</span>`).join('');
+    return r.name ? `<div class="win">🎉 ${show} – trùng ${r.match} số: <b>${r.name}</b> – ${money(r.value)}</div>`
+      : `<div class="lose">${show} – trùng ${r.match} số, chưa trúng giải (kỳ #${draw.k}).</div>`;
+  }).join('');
+}
+const vlProofCache = {};
+function renderVlStats() {
+  const game = VL.game, g = V.GAMES[game], all = VL.data[game] || [];
+  if (!all.length) return;
+  const w = +$('vlWin').value, list = w ? all.slice(-w) : all;
+  const keys = V.keysOf(g.max), f = V.freq(list, g.max), ga = V.gan(all, g.max);
+  $('vlBar').innerHTML = barChart(f, ga, $('vlSort').value, keys);
+  $('vlGan').innerHTML = `<table class="list">${Object.entries(ga).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n, c]) =>
+    `<tr><td><span class="ball sm1">${n}</span></td><td>${c} kỳ chưa về</td><td class="muted small">${f[n]} lần</td></tr>`).join('')}</table>`;
+  if (!vlProofCache[game]) {
+    const exp = 36 / g.max, ge3 = [3, 4, 5, 6].reduce((a, m) => a + V.probMatch(g.max, m), 0);
+    vlProofCache[game] = { exp, ge3, rows: Object.entries(V.STRATS).map(([k, s]) => ({ k, name: s.name, ...V.backtest(all, g.max, k) })) };
+  }
+  const { exp, ge3, rows } = vlProofCache[game];
+  $('vlProof').innerHTML = `<table class="small"><tr><th>Cách chọn</th><th>TB trùng</th><th>≥3 số</th></tr>${rows.map(r => {
+    const same = Math.abs(r.mean - exp) <= r.ci;
+    return `<tr><td style="text-align:left">${r.name}</td><td class="${same ? '' : r.mean > exp ? 'good' : 'bad'}">${r.mean.toFixed(2)} ± ${r.ci.toFixed(2)}</td><td>${(r.ge3 * 100).toFixed(1)}%</td></tr>`;
+  }).join('')}<tr><td style="text-align:left"><i>Lý thuyết bốc bừa</i></td><td><b>${exp.toFixed(2)}</b></td><td>${(ge3 * 100).toFixed(1)}%</td></tr></table>
+  <p class="small muted">${rows[0].n} kỳ thử. Mọi cách chọn đều quanh mức bốc bừa.</p>`;
+  const c = S.chiSquare(f);
+  $('vlChi').innerHTML = `<b>Kiểm tra độ ngẫu nhiên:</b> p = ${c.p.toFixed(3)} – ` + (c.p > 0.05
+    ? '<span class="good">các số ra đều như ngẫu nhiên</span>, chênh lệch cao/thấp trên biểu đồ chỉ là dao động bình thường.'
+    : '<span class="bad">có độ lệch</span>, nhưng với nhiều phạm vi thử thì thỉnh thoảng gặp p nhỏ là bình thường.');
 }
 
 init();

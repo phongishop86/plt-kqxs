@@ -27,6 +27,7 @@
   <button data-tab="today" class="active">Hôm nay</button>
   <button data-tab="check">Dò vé</button>
   <button data-tab="results">Kết quả</button>
+  <button data-tab="vietlott">Vietlott</button>
   <button data-tab="stats">Thống kê</button>
   <button data-tab="proof">Kiểm chứng</button>
 </nav>
@@ -89,6 +90,45 @@
       </div>
       <div id="rsTable" class="scroll"></div>
       <div id="rsLoto" class="scroll"></div>
+    </div>
+  </section>
+
+  <!-- VIETLOTT -->
+  <section id="tab-vietlott" class="tab" hidden>
+    <div class="row seg vlgame" id="vlGame">
+      <button data-g="mega645" class="on">Mega 6/45</button>
+      <button data-g="power655">Power 6/55</button>
+      <span id="vlInfo" class="small muted"></span>
+    </div>
+    <div class="grid">
+      <div class="card" id="vlLatest"></div>
+      <div class="card" id="vlNext"></div>
+    </div>
+    <div class="card">
+      <h2>Dò vé Vietlott</h2>
+      <div class="form">
+        <label>Ngày quay <input type="date" id="vlDate"><small id="vlDow" class="dow"></small></label>
+      </div>
+      <label class="block">Dãy 6 số (mỗi dòng 1 vé, cách nhau bằng dấu cách)
+        <textarea id="vlTickets" rows="3" inputmode="numeric" placeholder="Ví dụ: 05 23 27 35 38 45"></textarea>
+      </label>
+      <button id="vlBtn" class="btn big">🔍 Dò vé</button>
+      <div id="vlResult"></div>
+    </div>
+    <div class="card">
+      <div class="row between">
+        <h2>Tần suất</h2>
+        <div class="row seg">
+          <select id="vlWin"><option value="50">50 kỳ gần</option><option value="104" selected>104 kỳ (~8 tháng)</option><option value="0">Toàn bộ</option></select>
+          <select id="vlSort"><option value="desc">Cao → thấp</option><option value="num">Theo số</option></select>
+        </div>
+      </div>
+      <div id="vlBar" class="scroll"></div>
+      <div class="grid2">
+        <div><h2>Lâu chưa về</h2><div id="vlGan"></div></div>
+        <div><h2>Kiểm chứng (chọn 6 số/kỳ)</h2><div id="vlProof" class="scroll"></div></div>
+      </div>
+      <div id="vlChi" class="note"></div>
     </div>
   </section>
 
