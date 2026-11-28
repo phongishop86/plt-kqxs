@@ -53,6 +53,7 @@ function setupTabs() {
     document.querySelectorAll('.tab').forEach(t => (t.hidden = t.id !== 'tab-' + sec));
     document.querySelectorAll('.tabbtns button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     $('navDate').hidden = sec !== 'kq';
+    $('navVL').hidden = name !== 'vietlott';
     if (sec === 'kq') openRegion(name);
     if (name === 'vietlott') initVietlott();
     if (name === 'stats') openStats();
@@ -90,9 +91,9 @@ function initKQ() {
   // Bấm vào ô ngày là mở lịch (trình duyệt hỗ trợ showPicker); điện thoại tự mở khi chạm
   $('kqDate').addEventListener('click', e => { try { e.target.showPicker(); } catch {} });
   // Accordion cột phải: mở 1 mục thì đóng các mục còn lại
-  document.querySelectorAll('.kqright details.acc').forEach(d => d.addEventListener('toggle', () => {
-    if (d.open) document.querySelectorAll('.kqright details.acc').forEach(o => { if (o !== d) o.open = false; });
-  }));
+  document.querySelectorAll('.kqright').forEach(col => col.querySelectorAll('details.acc').forEach(d => d.addEventListener('toggle', () => {
+    if (d.open) col.querySelectorAll('details.acc').forEach(o => { if (o !== d) o.open = false; });
+  })));
   $('copyShare').onclick = async () => {
     try { await navigator.clipboard.writeText($('shareText').value); } catch { $('shareText').select(); document.execCommand('copy'); }
     $('copyShare').textContent = '✅ Đã chép';
@@ -345,6 +346,16 @@ async function initVietlott() {
       VL.game = b.dataset.g; renderVietlott();
     });
     $('vlWin').onchange = $('vlSort').onchange = renderVlStats;
+    const step = k => {
+      const list = VL.data[VL.game] || [], cur = $('vlDate').value;
+      const i = list.findIndex(d => d.date === cur);
+      const next = i >= 0 ? list[i + k] : (k < 0 ? list.filter(d => d.date < cur).at(-1) : list.find(d => d.date > cur));
+      if (next) { $('vlDate').value = next.date; renderVlDraw(); }
+    };
+    $('vlPrev').onclick = () => step(-1);
+    $('vlNext2').onclick = () => step(1);
+    $('vlDate').addEventListener('change', renderVlDraw);
+    $('vlDate').addEventListener('click', e => { try { e.target.showPicker(); } catch {} });
   }
   renderVietlott();
 }
@@ -354,16 +365,35 @@ async function renderVietlott() {
   const list = await loadGame(game);
   if (!list.length) { $('vlLatest').innerHTML = '<p class="muted">Đang tải dữ liệu Vietlott lần đầu, vui lòng quay lại sau ít phút.</p>'; $('vlNext').innerHTML = ''; return; }
   const last = list.at(-1);
-  $('vlInfo').textContent = `${list.length} kỳ · quay ${g.days.map(d => (d ? 'T' + (d + 1) : 'CN')).join(', ')} lúc 18h`;
-  $('vlLatest').innerHTML = `<div class="row between"><h2 style="margin:0">Kỳ #${last.k}</h2><span class="small muted">${fullDate(last.date)}</span></div>
-    <div class="balls">${balls(last.n, last.b)}</div>
-    <table class="list small">${last.p.map((r, i) => `<tr><td style="text-align:left">${g.prizes[i]}</td><td>${r[0].toLocaleString('vi-VN')} vé</td><td style="text-align:right"><b>${money(r[1])}</b></td></tr>`).join('')}</table>`;
+  setDateRange($('vlDate'), list.map(d => d.date), last.date);
+  renderVlDraw();
+  // Gợi ý vui kỳ tới
   const next = V.nextDraw(game, TODAY, last.date === TODAY);
   const sets = [0, 1, 2].map(i => V.pick(`${next}|${game}|${i}`, g.max));
-  $('vlNext').innerHTML = `<div class="row between"><h2 style="margin:0">🔮 Gợi ý vui kỳ tới</h2><span class="small muted">${fullDate(next)}</span></div>
-    ${sets.map(s => `<div class="balls sm">${balls(s)}</div>`).join('')}
-    <p class="small muted">${last.p[0][0] ? `Kỳ #${last.k} có ${last.p[0][0]} vé trúng Jackpot, quỹ kỳ tới quay về mức khởi điểm.` : `Jackpot đang ở <b>${money(last.p[0][1])}</b>, chưa ai trúng.`} · Xác suất trúng Jackpot: <b>1/${V.oneIn(g.max).toLocaleString('vi-VN')}</b>. Số bốc ngẫu nhiên, chỉ để vui.</p>`;
+  $('vlNextDate').textContent = '· ' + fullDate(next);
+  $('vlNext').innerHTML = sets.map(s => `<div class="balls sm">${balls(s)}</div>`).join('') +
+    `<p class="small muted">${last.p[0][0] ? `Kỳ #${last.k} có ${last.p[0][0]} vé trúng Jackpot, quỹ kỳ tới quay về mức khởi điểm.` : `Jackpot đang ở <b>${money(last.p[0][1])}</b>, chưa ai trúng.`}<br>Xác suất trúng Jackpot: <b>1/${V.oneIn(g.max).toLocaleString('vi-VN')}</b>. Số bốc ngẫu nhiên, chỉ để vui.</p>`;
   renderVlStats();
+}
+// Kết quả 1 kỳ (theo ngày chọn trên thanh tab)
+function renderVlDraw() {
+  const game = VL.game, g = V.GAMES[game], list = VL.data[game] || [], d = $('vlDate').value;
+  const draw = list.find(x => x.date === d);
+  $('vlDateLbl').textContent = d ? `${DOW[S.weekday(d)]}, ${vnDate(d)}` : '';
+  const sched = g.days.map(x => (x ? 'T' + (x + 1) : 'CN')).join(', ');
+  $('vlInfo').textContent = draw ? `Kỳ #${draw.k} · quay ${sched} lúc 18h` : `⚠ Không có kỳ quay ngày này (quay ${sched})`;
+  $('vlInfo').className = 'small ' + (draw ? 'muted' : 'warn');
+  if (!draw) { $('vlLatest').innerHTML = `<p class="muted">Ngày này không có kỳ quay ${g.name}.</p>`; return; }
+  const isLast = draw === list.at(-1);
+  $('vlLatest').innerHTML = `<div class="row between"><h2 style="margin:0">${g.name} · Kỳ #${draw.k}</h2><span class="small muted">${fullDate(draw.date)}${isLast ? ' · mới nhất' : ''}</span></div>
+    <div class="balls big">${balls(draw.n, draw.b)}</div>
+    <table class="list vlprize"><tr><th style="text-align:left">Giải</th><th>Trùng khớp</th><th>Số vé trúng</th><th style="text-align:right">Giá trị</th></tr>${draw.p.map((r, i) =>
+      `<tr><td style="text-align:left"><b>${g.prizes[i]}</b></td><td class="small">${matchText(game, i)}</td><td>${r[0].toLocaleString('vi-VN')}</td><td style="text-align:right"><b>${money(r[1])}</b></td></tr>`).join('')}</table>
+    <p class="small muted">${g.bonus ? 'Bóng đỏ là số đặc biệt, chỉ dùng cho Jackpot 2 (trùng 5 số + số đặc biệt). ' : ''}Giá trị Jackpot là số tiền của kỳ này. Xem kỳ khác: bấm ◀ ▶ hoặc chọn ngày trên thanh tab.</p>`;
+}
+function matchText(game, i) {
+  const t = game === 'mega645' ? ['6 số', '5 số', '4 số', '3 số'] : ['6 số', '5 số + số ĐB', '5 số', '4 số', '3 số'];
+  return t[i] || '';
 }
 const vlProofCache = {};
 function renderVlStats() {

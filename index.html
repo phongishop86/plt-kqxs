@@ -38,6 +38,13 @@
     <button class="nd-btn" id="kqNext" title="Kỳ sau">▶</button>
     <span id="kqStatus" class="small"></span>
   </div>
+  <div class="navdate" id="navVL" hidden>
+    <div class="seg" id="vlGame"><button data-g="mega645" class="on">Mega 6/45</button><button data-g="power655">Power 6/55</button></div>
+    <button class="nd-btn" id="vlPrev" title="Kỳ trước">◀</button>
+    <label class="datebtn" title="Chọn ngày quay">📅 <span id="vlDateLbl"></span><input type="date" id="vlDate" aria-label="Chọn ngày quay"></label>
+    <button class="nd-btn" id="vlNext2" title="Kỳ sau">▶</button>
+    <span id="vlInfo" class="small muted"></span>
+  </div>
 </nav>
 
 <main>
@@ -75,30 +82,34 @@
 
   <!-- VIETLOTT -->
   <section id="tab-vietlott" class="tab" hidden>
-    <div class="row seg vlgame" id="vlGame">
-      <button data-g="mega645" class="on">Mega 6/45</button>
-      <button data-g="power655">Power 6/55</button>
-      <span id="vlInfo" class="small muted"></span>
-    </div>
-    <div class="grid">
-      <div class="card" id="vlLatest"></div>
-      <div class="card" id="vlNext"></div>
-    </div>
-    <p class="small"><a href="#check" data-go="check">🔍 Dò vé Vietlott</a></p>
-    <div class="card">
-      <div class="row between">
-        <h2>Tần suất</h2>
-        <div class="row seg">
-          <select id="vlWin"><option value="50">50 kỳ gần</option><option value="104" selected>104 kỳ (~8 tháng)</option><option value="0">Toàn bộ</option></select>
-          <select id="vlSort"><option value="desc">Cao → thấp</option><option value="num">Theo số</option></select>
-        </div>
+    <div class="kqgrid">
+      <div class="kqleft">
+        <div class="card" id="vlLatest"></div>
       </div>
-      <div id="vlBar" class="scroll"></div>
-      <div class="grid2">
-        <div><h2>Lâu chưa về</h2><div id="vlGan"></div></div>
-        <div><h2>Kiểm chứng (chọn 6 số/kỳ)</h2><div id="vlProof" class="scroll"></div></div>
+      <div class="kqright vlright">
+        <details class="card acc" open>
+          <summary>🔮 Gợi ý vui kỳ tới <span id="vlNextDate" class="small muted"></span></summary>
+          <div id="vlNext"></div>
+        </details>
+        <details class="card acc">
+          <summary>📊 Tần suất các số</summary>
+          <div class="row seg" style="margin-bottom:4px">
+            <select id="vlWin"><option value="50">50 kỳ gần</option><option value="104" selected>104 kỳ (~8 tháng)</option><option value="0">Toàn bộ</option></select>
+            <select id="vlSort"><option value="desc">Cao → thấp</option><option value="num">Theo số</option></select>
+          </div>
+          <div id="vlBar" class="scroll"></div>
+        </details>
+        <details class="card acc">
+          <summary>⏳ Lâu chưa về</summary>
+          <div id="vlGan"></div>
+        </details>
+        <details class="card acc">
+          <summary>🧪 Kiểm chứng (chọn 6 số/kỳ)</summary>
+          <div id="vlProof" class="scroll"></div>
+          <div id="vlChi" class="note"></div>
+        </details>
+        <p class="small" style="margin:4px 2px"><a href="#check" data-go="check">🔍 Dò vé Vietlott nhanh →</a></p>
       </div>
-      <div id="vlChi" class="note"></div>
     </div>
   </section>
 

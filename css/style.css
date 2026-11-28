@@ -128,3 +128,10 @@ input[type=date]{min-width:150px;cursor:pointer}
 /* chân trang 1 dòng */
 footer{padding:0 8px 6px}
 .foot1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;font-size:.78rem;padding:6px 12px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(20,30,60,.06)}
+
+/* Vietlott */
+.balls.big .ball{width:46px;height:46px;font-size:1.25rem}
+.balls.big{gap:10px;margin:14px 0}
+.vlprize th,.vlprize td{padding:5px 6px}
+#navVL .seg button{padding:3px 9px}
+.vlright #vlBar .barsvg{height:auto}
