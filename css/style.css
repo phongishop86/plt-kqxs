@@ -159,3 +159,27 @@ footer{padding:0 8px 6px}
 .balls.big{margin:10px 0}
 .vlprize th,.vlprize td{padding:4px 6px}
 .vlright .barsvg .bl,.vlright .barsvg .bv{font-size:7.5px}
+
+/* Thống kê & Dò vé: gọn 1 màn hình */
+.stcard .seg select{padding:3px 6px;font-size:.82rem}
+.stcard #stInfo{margin:4px 0}
+@media (min-width:900px){ .stcard .heat div{aspect-ratio:2.6} }
+.stcard .heat{gap:2px}
+.stcard .note{margin-top:6px;font-size:.78rem;padding:6px 8px}
+.kqright .list.small td{padding:1px 4px}
+.kqright .list.small .chip{font-size:.75rem;padding:0 5px}
+.kqright .bar{height:5px}
+#proofBox select{padding:3px 6px;font-size:.8rem;margin-bottom:4px}
+.ckrow{gap:6px;margin-bottom:6px} .ckrow select{padding:3px 6px;font-size:.85rem}
+.ckres{max-height:46vh;overflow:auto}
+.ckres .win,.ckres .lose{margin-top:6px;padding:7px 9px;font-size:.88rem}
+.ckres ul{margin:4px 0 0;padding-left:18px}
+#tab-check textarea{font-size:1rem}
+.stcard .heat{grid-template-columns:repeat(10,minmax(0,1fr))}
+@media (min-width:900px){ .stcard .heat div{aspect-ratio:3.1;font-size:.78rem} .stcard .heat small{font-size:.6rem} }
+.pft td,.pft th{padding:2px 5px;white-space:nowrap}
+#proofBox .note{margin-top:4px}
+.ckres{max-height:none}
+#ckPrizes .list td,#ckPrizes .list th{padding:1px 5px}
+.ht td,.ht th{padding:2px 3px;text-align:center}
+.pft td,.pft th{padding:1px 5px;line-height:1.3}

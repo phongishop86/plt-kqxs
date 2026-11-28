@@ -156,12 +156,18 @@ function renderPicks() {
 }
 
 // ---------- Thống kê ----------
-let ST_READY = false;
+let ST_READY = false, ST_REGION = 'mn';
 async function openStats() {
   if (!ST_READY) {
     ST_READY = true;
-    $('stRegion').value = ['mn', 'mt', 'mb'].includes(CUR) ? CUR : 'mn';
-    $('stRegion').onchange = () => fillStations();
+    ST_REGION = ['mn', 'mt', 'mb'].includes(CUR) ? CUR : 'mn';
+    document.querySelectorAll('#stRegionTabs button').forEach(b => {
+      b.classList.toggle('on', b.dataset.r === ST_REGION);
+      b.onclick = () => {
+        document.querySelectorAll('#stRegionTabs button').forEach(x => x.classList.toggle('on', x === b));
+        ST_REGION = b.dataset.r; fillStations();
+      };
+    });
     $('stStation').onchange = $('stWindow').onchange = $('stSort').onchange = renderStats;
     document.querySelectorAll('#stView button').forEach(b => b.onclick = () => {
       document.querySelectorAll('#stView button').forEach(x => x.classList.toggle('on', x === b));
@@ -175,7 +181,7 @@ async function openStats() {
   await fillStations();
 }
 async function fillStations() {
-  const r = $('stRegion').value, { db, MAP } = await loadRegion(r);
+  const r = ST_REGION, { db, MAP } = await loadRegion(r);
   const names = Object.keys(MAP).sort(byName), today = S.stationsOn(db, TODAY);
   $('stStation').innerHTML = names.map(n => `<option ${n === today[0] ? 'selected' : ''}>${esc(n)}</option>`).join('');
   $('pfStation').innerHTML = `<option value="">Tất cả đài ${S.REGIONS[r].full}</option>` + names.map(n => `<option>${esc(n)}</option>`).join('');
@@ -183,7 +189,7 @@ async function fillStations() {
   if ($('proofBox').open) renderProof();
 }
 function renderStats() {
-  const r = $('stRegion').value, { MAP } = REG[r] || {};
+  const r = ST_REGION, { MAP } = REG[r] || {};
   if (!MAP) return;
   const name = $('stStation').value, w = +$('stWindow').value;
   const all = MAP[name] || [], hist = w ? all.slice(-w) : all;
@@ -197,15 +203,16 @@ function renderStats() {
     return `<div style="background:hsl(${220 - t * 200},70%,${92 - t * 42}%);color:${t > .6 ? '#fff' : '#1d2433'}" title="${n}: ${f[n]} lần, ${g[n]} kỳ chưa về">${n}<small>${f[n]}</small></div>`;
   }).join('');
   $('stBar').innerHTML = barChart(f, g, $('stSort').value);
-  const tbl = rows => `<table class="list">${rows.map(([n, v, sub]) => `<tr><td><span class="chip">${n}</span></td><td>${v}</td><td class="muted small">${sub || ''}</td></tr>`).join('')}</table>`;
-  $('stHot').innerHTML = tbl(topK(f, 8).map(([n, c]) => [n, c + ' lần', g[n] + ' kỳ chưa về']));
-  $('stCold').innerHTML = tbl(topK(f, 8, 1).map(([n, c]) => [n, c + ' lần', g[n] + ' kỳ chưa về']));
-  $('stGan').innerHTML = tbl(topK(g, 8).map(([n, c]) => [n, c + ' kỳ', f[n] + ' lần']));
+  const tbl = rows => `<table class="list small">${rows.map(([n, v, sub]) => `<tr><td><span class="chip">${n}</span></td><td>${v}</td><td class="muted small">${sub || ''}</td></tr>`).join('')}</table>`;
+  $('stHot').innerHTML = tbl(topK(f, 10).map(([n, c]) => [n, c + ' lần', g[n] + ' kỳ chưa về']));
+  $('stCold').innerHTML = tbl(topK(f, 10, 1).map(([n, c]) => [n, c + ' lần', g[n] + ' kỳ chưa về']));
+  $('stGan').innerHTML = tbl(topK(g, 10).map(([n, c]) => [n, c + ' kỳ', f[n] + ' lần']));
   const head = Array(10).fill(0), tail = Array(10).fill(0);
   for (const n of S.NUMS) { head[n[0]] += f[n]; tail[n[1]] += f[n]; }
-  const hmax = Math.max(...head, ...tail);
-  $('stHeadTail').innerHTML = `<table class="list"><tr><th>Số</th><th>Đầu</th><th>Đuôi</th></tr>${head.map((h, i) =>
-    `<tr><td><b>${i}</b></td><td><div class="bar" style="width:${h / hmax * 100}%"></div>${h}</td><td><div class="bar" style="width:${tail[i] / hmax * 100}%;background:var(--green)"></div>${tail[i]}</td></tr>`).join('')}</table>`;
+  const cell = (v, arr) => { const mx = Math.max(...arr), mn = Math.min(...arr); return `<td class="${v === mx ? 'good' : v === mn ? 'bad' : ''}">${v}</td>`; };
+  $('stHeadTail').innerHTML = `<table class="list small ht"><tr><th>Số</th>${head.map((_, i) => `<th>${i}</th>`).join('')}</tr>
+    <tr><td><b>Đầu</b></td>${head.map(v => cell(v, head)).join('')}</tr><tr><td><b>Đuôi</b></td>${tail.map(v => cell(v, tail)).join('')}</tr></table>
+    <p class="small muted">Số lần về theo chữ số đầu/đuôi của lô. Xanh = nhiều nhất, đỏ = ít nhất.</p>`;
   const c = S.chiSquare(f);
   $('stChi').innerHTML = c.total < 500 ? 'Cần thêm dữ liệu để kiểm tra độ ngẫu nhiên.' :
     `<b>Kiểm tra độ ngẫu nhiên (chi-bình phương):</b> p = ${c.p.toFixed(3)}. ` + (c.p > 0.05
@@ -237,8 +244,9 @@ function barChart(f, g, sort, keys = S.NUMS, small = false) {
 
 // ---------- Kiểm chứng (trong tab Thống kê) ----------
 const proofCache = {};
+let PF_N = 0;
 function renderProof() {
-  const r = $('stRegion').value, st = $('pfStation').value, key = r + '|' + st, { MAP } = REG[r] || {};
+  const r = ST_REGION, st = $('pfStation').value, key = r + '|' + st, { MAP } = REG[r] || {};
   if (!MAP) return;
   const map = st ? { [st]: MAP[st] } : MAP;
   if (!proofCache[key]) {
@@ -250,27 +258,40 @@ function renderProof() {
     return;
   }
   const { exp, rows } = proofCache[key];
-  $('pfTable').innerHTML = `<table class="small"><tr><th>Chiến lược (10 số/kỳ)</th><th>Số kỳ thử</th><th>TB trúng</th><th>Kỳ có ≥1 số</th><th>So với bốc bừa</th></tr>` +
+  const short = { hot: 'Về nhiều 52 kỳ (nóng)', hotAll: 'Về nhiều toàn bộ', cold: 'Về ít 52 kỳ (lạnh)', gan: 'Lô gan', random: 'Ngẫu nhiên (đối chứng)' };
+  $('pfTable').innerHTML = `<table class="small pft"><tr><th style="text-align:left">Cách chọn 10 số/kỳ</th><th>TB trúng</th><th>So với bốc bừa</th></tr>` +
     rows.map(x => {
       const diff = x.mean - exp, same = Math.abs(diff) <= x.ci;
-      return `<tr><td style="text-align:left">${x.name}</td><td>${x.n.toLocaleString('vi-VN')}</td><td><b>${x.mean.toFixed(2)}</b> ± ${x.ci.toFixed(2)}</td><td>${(x.anyHit * 100).toFixed(1)}%</td>
+      return `<tr><td style="text-align:left">${short[x.k] || x.name}</td><td><b>${x.mean.toFixed(2)}</b> ± ${x.ci.toFixed(2)}</td>
         <td class="${same ? '' : diff > 0 ? 'good' : 'bad'}">${same ? 'Ngang nhau' : (diff > 0 ? 'Hơn ' : 'Kém ') + Math.abs(diff).toFixed(2)}</td></tr>`;
-    }).join('') + `<tr><td style="text-align:left"><i>Lý thuyết: bốc bừa 10 số</i></td><td>–</td><td><b>${exp.toFixed(2)}</b></td><td>–</td><td>Mốc chuẩn</td></tr></table>`;
+    }).join('') + `<tr><td style="text-align:left"><i>Lý thuyết bốc bừa</i></td><td><b>${exp.toFixed(2)}</b></td><td>Mốc chuẩn</td></tr></table>`;
+  PF_N = rows[0].n;
   const beaters = rows.filter(x => x.k !== 'random' && x.mean - exp > x.ci);
   $('pfVerdict').innerHTML = beaters.length
     ? `Có chiến lược nhỉnh hơn bốc bừa trong mẫu này (${beaters.map(x => x.name).join(', ')}). Với nhiều chiến lược × nhiều đài, chuyện này có thể xảy ra do may rủi – cần theo dõi thêm trước khi tin.`
-    : `<b>Kết luận:</b> Không chiến lược thống kê nào trúng nhiều hơn bốc bừa một cách đáng kể (± là sai số 95%). Vì vậy số gợi ý trên trang được bốc ngẫu nhiên.`;
+    : `<b>Kết luận</b> (${PF_N.toLocaleString('vi-VN')} kỳ thử): không cách chọn nào trúng nhiều hơn bốc bừa đáng kể (± là sai số 95%). Kỳ quay độc lập: gan không dễ về hơn, nóng không có đà.`;
 }
 
 // ---------- Dò vé nhanh ----------
-let CK_READY = false;
+let CK_READY = false, CK = 'mn';
 const isVL = t => t in V.GAMES;
 async function openCheck() {
   if (!CK_READY) {
     CK_READY = true;
-    $('ckType').value = ['mn', 'mt', 'mb'].includes(CUR) ? CUR : 'mn';
-    $('ckType').onchange = prepCheck;
+    CK = ['mn', 'mt', 'mb'].includes(CUR) ? CUR : 'mn';
+    document.querySelectorAll('#ckTypes button').forEach(b => {
+      b.classList.toggle('on', b.dataset.t === CK);
+      b.onclick = () => { document.querySelectorAll('#ckTypes button').forEach(x => x.classList.toggle('on', x === b)); CK = b.dataset.t; prepCheck(); };
+    });
     $('ckDate').addEventListener('change', fillCkStations);
+    $('ckDate').addEventListener('click', e => { try { e.target.showPicker(); } catch {} });
+    const step = async k => {
+      const dates = await ckDates(CK), cur = $('ckDate').value, i = dates.indexOf(cur);
+      const next = i >= 0 ? dates[i + k] : (k < 0 ? dates.filter(d => d < cur).at(-1) : dates.find(d => d > cur));
+      if (next) { $('ckDate').value = next; fillCkStations(); }
+    };
+    $('ckPrev').onclick = () => step(-1);
+    $('ckNext').onclick = () => step(1);
     $('ckBtn').onclick = runCheck;
   }
   await prepCheck();
@@ -280,24 +301,49 @@ async function ckDates(t) {
   return (await loadRegion(t)).DATES;
 }
 async function prepCheck() {
-  const t = $('ckType').value, dates = await ckDates(t);
+  const t = CK, dates = await ckDates(t);
   setDateRange($('ckDate'), dates, dates.at(-1));
-  $('ckStWrap').hidden = isVL(t);
+  $('ckStation').hidden = isVL(t);
   $('ckHint').textContent = isVL(t) ? `Dãy 6 số (01–${V.GAMES[t].max}), cách nhau bằng dấu cách – mỗi dòng 1 vé`
     : `Số vé ${S.REGIONS[t].len} chữ số – mỗi dòng 1 vé, dò nhiều vé cùng lúc`;
   $('ckTickets').placeholder = isVL(t) ? 'Ví dụ: 05 23 27 35 38 45' : t === 'mb' ? 'Ví dụ: 75334' : 'Ví dụ: 830055';
-  $('ckResult').innerHTML = '';
-  fillCkStations();
+  $('ckResult').innerHTML = '<p class="muted small">Nhập số vé bên trái rồi bấm Dò ngay.</p>';
+  await fillCkStations();
 }
 async function fillCkStations() {
-  const t = $('ckType').value, d = $('ckDate').value;
-  if (isVL(t)) { const ok = (await loadGame(t)).some(x => x.date === d); dowLabel($('ckDow'), d, ok, '⚠ Không có kỳ quay ngày này'); return; }
+  const t = CK, d = $('ckDate').value;
+  $('ckDateLbl').textContent = d ? `${DOW[S.weekday(d)]}, ${vnDate(d)}` : '';
+  if (isVL(t)) {
+    const draw = (await loadGame(t)).find(x => x.date === d);
+    $('ckDow').textContent = draw ? `Kỳ #${draw.k}` : '⚠ Không có kỳ quay ngày này'; $('ckDow').classList.toggle('warn', !draw);
+    renderPrizes(t, draw); return;
+  }
   const list = REG[t].db.draws[d];
-  dowLabel($('ckDow'), d, !!list, '⚠ Chưa có kết quả ngày này');
+  $('ckDow').textContent = list ? '' : '⚠ Chưa có kết quả ngày này'; $('ckDow').classList.toggle('warn', !list);
   $('ckStation').innerHTML = '<option value="">Tất cả đài trong ngày</option>' + (list || []).map(s => `<option>${esc(s.n)}</option>`).join('');
+  renderPrizes(t);
+}
+// Bảng cơ cấu giải cho loại vé đang chọn
+function renderPrizes(t, draw) {
+  let rows;
+  if (isVL(t)) {
+    const g = V.GAMES[t];
+    rows = draw ? draw.p.map((r, i) => [g.prizes[i], matchText(t, i), money(r[1])]) : [];
+  } else if (t === 'mb') {
+    const R = S.REGIONS.mb, need = [2, 3, 4, 4, 5, 5, 5];
+    rows = [['Đặc biệt', '5 số + ký hiệu', 'theo ký hiệu vé'], ...R.prizes.slice(0, 7).map((n, i) => [n, need[i] + ' số cuối', money(R.values[i])]).reverse(),
+      ['Phụ ĐB', '5 số, sai ký hiệu', 'đối chiếu đại lý'], ['Khuyến khích', '2 số cuối ĐB', money(40000)]];
+  } else {
+    const R = S.REGIONS[t], need = [2, 3, 4, 4, 5, 5, 5, 5, 6];
+    rows = [...R.prizes.map((n, i) => [n, need[i] + (i === 8 ? ' số' : ' số cuối'), money(R.values[i])]).reverse(),
+      ['Phụ ĐB', 'Sai số đầu, đúng 5 số cuối', money(S.PHU_DB)], ['Khuyến khích', 'Đúng số đầu, sai 1 trong 5 số', money(S.KHUYEN_KHICH)]];
+  }
+  $('ckPrizes').innerHTML = rows.length ? `<table class="list small"><tr><th style="text-align:left">Giải</th><th>Điều kiện</th><th style="text-align:right">Giá trị</th></tr>${rows.map(r =>
+    `<tr><td style="text-align:left"><b>${r[0]}</b></td><td>${r[1]}</td><td style="text-align:right">${r[2]}</td></tr>`).join('')}</table>` : '<p class="muted small">Chọn ngày có kỳ quay để xem giá trị giải.</p>';
 }
 async function runCheck() {
-  const t = $('ckType').value, d = $('ckDate').value, out = $('ckResult');
+  const t = CK, d = $('ckDate').value, out = $('ckResult');
+  $('ckPrizes').closest('details').open = false;
   if (isVL(t)) return runCheckVL(t, d, out);
   const R = S.REGIONS[t], all = REG[t].db.draws[d];
   if (!all) { out.innerHTML = '<div class="lose">Ngày này chưa có kết quả, đại ca chọn ngày khác trên lịch nhé.</div>'; return; }

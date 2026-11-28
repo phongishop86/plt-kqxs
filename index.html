@@ -115,75 +115,71 @@
 
   <!-- THỐNG KÊ -->
   <section id="tab-stats" class="tab" hidden>
-    <div class="card">
-      <h1>Thống kê lô (2 số cuối)</h1>
-      <div class="form">
-        <label>Miền
-          <select id="stRegion"><option value="mn">Miền Nam</option><option value="mt">Miền Trung</option><option value="mb">Miền Bắc</option></select>
-        </label>
-        <label>Đài <select id="stStation"></select></label>
-        <label>Phạm vi
-          <select id="stWindow">
-            <option value="30">30 kỳ gần</option>
-            <option value="52" selected>52 kỳ</option>
-            <option value="104">104 kỳ</option>
-            <option value="0">Toàn bộ</option>
-          </select>
-        </label>
-      </div>
-      <p id="stInfo" class="muted small"></p>
-      <div class="row between">
-        <h2>Tần suất 00–99</h2>
-        <div class="row seg" id="stView">
-          <button data-v="heat" class="on">🟩 Bản đồ</button>
-          <button data-v="bar">📊 Biểu đồ cột</button>
-          <select id="stSort" hidden><option value="desc">Cao → thấp</option><option value="num">Theo số 00–99</option></select>
+    <div class="subtabs" id="stRegionTabs"><button data-r="mn" class="on">Miền Nam</button><button data-r="mt">Miền Trung</button><button data-r="mb">Miền Bắc</button></div>
+    <div class="kqgrid">
+      <div class="kqleft">
+        <div class="card stcard">
+          <div class="row between">
+            <div class="row seg">
+              <select id="stStation" title="Đài"></select>
+              <select id="stWindow" title="Phạm vi">
+                <option value="30">30 kỳ gần</option><option value="52" selected>52 kỳ</option><option value="104">104 kỳ</option><option value="0">Toàn bộ</option>
+              </select>
+            </div>
+            <div class="row seg" id="stView">
+              <button data-v="heat" class="on">🟩 Bản đồ</button>
+              <button data-v="bar">📊 Cột</button>
+              <select id="stSort" hidden><option value="desc">Cao → thấp</option><option value="num">Theo số</option></select>
+            </div>
+          </div>
+          <p id="stInfo" class="muted small"></p>
+          <div id="stHeat" class="heat"></div>
+          <div id="stBar" class="scroll" hidden></div>
+          <div id="stChi" class="note"></div>
         </div>
       </div>
-      <div id="stHeat" class="heat"></div>
-      <div id="stBar" class="scroll" hidden></div>
-      <div class="grid2">
-        <div><h2>Về nhiều nhất</h2><div id="stHot"></div></div>
-        <div><h2>Về ít nhất</h2><div id="stCold"></div></div>
-        <div><h2>Lâu chưa về (gan)</h2><div id="stGan"></div></div>
-        <div><h2>Đầu – Đuôi</h2><div id="stHeadTail"></div></div>
+      <div class="kqright">
+        <details class="card acc" open><summary>🔥 Về nhiều nhất</summary><div id="stHot"></div></details>
+        <details class="card acc"><summary>❄️ Về ít nhất</summary><div id="stCold"></div></details>
+        <details class="card acc"><summary>⏳ Lâu chưa về (gan)</summary><div id="stGan"></div></details>
+        <details class="card acc"><summary>🔢 Đầu – Đuôi</summary><div id="stHeadTail"></div></details>
+        <details class="card acc" id="proofBox">
+          <summary>🧪 Kiểm chứng: thống kê có giúp trúng hơn?</summary>
+          <div class="row"><select id="pfStation"></select></div>
+          <div id="pfTable" class="scroll"></div>
+          <div id="pfVerdict" class="note"></div>
+        </details>
       </div>
-      <div id="stChi" class="note"></div>
     </div>
-    <details class="card" id="proofBox">
-      <summary>🧪 Kiểm chứng: thống kê có giúp trúng nhiều hơn?</summary>
-      <p class="small">Với <b>mỗi kỳ quay trong quá khứ</b>, mỗi chiến lược chọn 10 cặp số <b>chỉ dựa vào dữ liệu trước kỳ đó</b>, rồi đếm số trúng trong các lô của kỳ đó, so với bốc bừa.</p>
-      <div class="form"><label>Phạm vi <select id="pfStation"></select></label></div>
-      <div id="pfTable" class="scroll"></div>
-      <div id="pfVerdict" class="note"></div>
-      <ul class="small">
-        <li>Mỗi kỳ quay độc lập: lồng cầu không "nhớ" số nào đã ra hay lâu chưa ra.</li>
-        <li>Số "gan" <b>không</b> dễ về hơn; số "nóng" <b>không</b> có đà.</li>
-        <li>Tổng giải thưởng ≈ 50% tiền bán vé: mỗi tờ 10.000đ trung bình thu về khoảng 5.000đ. Hãy chơi cho vui, trong khả năng.</li>
-      </ul>
-    </details>
   </section>
 
   <!-- DÒ VÉ NHANH -->
   <section id="tab-check" class="tab" hidden>
-    <div class="card">
-      <h1>Dò vé nhanh</h1>
-      <div class="form">
-        <label>Loại vé
-          <select id="ckType">
-            <option value="mn">XSMN (6 số)</option><option value="mt">XSMT (6 số)</option><option value="mb">XSMB (5 số)</option>
-            <option value="mega645">Vietlott Mega 6/45</option><option value="power655">Vietlott Power 6/55</option>
-          </select>
-        </label>
-        <label>Ngày quay <input type="date" id="ckDate"><small id="ckDow" class="dow"></small></label>
-        <label id="ckStWrap">Đài <select id="ckStation"></select></label>
+    <div class="subtabs" id="ckTypes">
+      <button data-t="mn" class="on">XSMN</button><button data-t="mt">XSMT</button><button data-t="mb">XSMB</button>
+      <button data-t="mega645">Mega 6/45</button><button data-t="power655">Power 6/55</button>
+    </div>
+    <div class="kqgrid">
+      <div class="kqleft">
+        <div class="card">
+          <div class="row ckrow">
+            <button class="nd-btn" id="ckPrev" title="Kỳ trước">◀</button>
+            <label class="datebtn" title="Chọn ngày quay">📅 <span id="ckDateLbl"></span><input type="date" id="ckDate" aria-label="Chọn ngày quay"></label>
+            <button class="nd-btn" id="ckNext" title="Kỳ sau">▶</button>
+            <small id="ckDow" class="dow"></small>
+            <select id="ckStation" title="Đài"></select>
+          </div>
+          <label class="block"><span id="ckHint" class="small">Số vé – mỗi dòng 1 vé</span>
+            <textarea id="ckTickets" rows="5" inputmode="numeric"></textarea>
+          </label>
+          <button id="ckBtn" class="btn big">🔍 Dò ngay</button>
+          <p class="muted small">Tiền thưởng theo cơ cấu vé 10.000đ (Vietlott theo giá trị giải từng kỳ), chỉ để tham khảo – vui lòng đối chiếu vé tại đại lý. Vé trúng nhận thưởng trong 30 ngày (Vietlott 60 ngày).</p>
+        </div>
       </div>
-      <label class="block"><span id="ckHint">Số vé – mỗi dòng 1 vé, dò nhiều vé cùng lúc</span>
-        <textarea id="ckTickets" rows="4" inputmode="numeric"></textarea>
-      </label>
-      <button id="ckBtn" class="btn big">🔍 Dò ngay</button>
-      <div id="ckResult"></div>
-      <p class="muted small">Tiền thưởng theo cơ cấu vé 10.000đ (Vietlott theo giá trị giải từng kỳ), chỉ để tham khảo. Vui lòng đối chiếu vé tại đại lý. Vé trúng nhận thưởng trong 30 ngày (Vietlott 60 ngày).</p>
+      <div class="kqright">
+        <div class="card ckres"><h2 style="margin-top:0">Kết quả dò</h2><div id="ckResult"><p class="muted small">Nhập số vé bên trái rồi bấm Dò ngay.</p></div></div>
+        <details class="card acc" open><summary>🏆 Cơ cấu giải thưởng</summary><div id="ckPrizes"></div></details>
+      </div>
     </div>
   </section>
 </main>
