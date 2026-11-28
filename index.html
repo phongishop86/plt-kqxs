@@ -50,18 +50,18 @@
         <div class="card kqcard"><div id="kqTable" class="scroll"></div></div>
       </div>
       <div class="kqright">
-        <div class="card">
-          <div class="row between"><h2>🎲 Gợi ý vui hôm nay</h2><span class="small muted">Bốc ngẫu nhiên · <a href="#stats" data-go="stats">Vì sao?</a></span></div>
+        <details class="card acc" open>
+          <summary>🎲 Gợi ý vui hôm nay & ngày mai <span class="small muted">· bốc ngẫu nhiên · <a href="#stats" data-go="stats">Vì sao?</a></span></summary>
           <div id="kqToday"></div>
           <div class="row between"><h2>🔮 Ngày mai</h2><span id="kqTmrDate" class="small muted"></span></div>
           <div id="kqTmr"></div>
-        </div>
-        <details class="card"><summary>🔢 Lô tô (2 số cuối) theo đầu</summary><div id="kqLoto" class="scroll"></div></details>
-        <details class="card">
+        </details>
+        <details class="card acc"><summary>🔢 Lô tô (2 số cuối) theo đầu</summary><div id="kqLoto" class="scroll"></div></details>
+        <details class="card acc">
           <summary>📊 Gợi ý hôm qua trúng bao nhiêu?</summary>
           <div id="yesterday"></div>
         </details>
-        <details class="card share">
+        <details class="card share acc">
           <summary>💬 Chia sẻ qua Zalo</summary>
           <textarea id="shareText" rows="6" readonly></textarea>
           <div class="row">
@@ -178,12 +178,9 @@
 </main>
 
 <footer>
-  <div class="card foot">
-    <div>
-      <strong>Phát Lộc Tech</strong> – Linh phụ kiện máy tính, giải pháp công nghệ cho doanh nghiệp.<br>
-      Hotline/Zalo: <a href="tel:0932685794">0932 685 794</a> · <a href="mailto:info@phatloctech.vn">info@phatloctech.vn</a> · <a href="https://www.phatloctech.vn" target="_blank" rel="noopener">phatloctech.vn</a>
-    </div>
-    <p class="muted small">Dữ liệu tổng hợp tự động từ minhngoc.net.vn, có thể chậm hoặc sai sót – kết quả chính thức theo công ty xổ số kiến thiết. Trang chỉ cung cấp thông tin, không bán vé, không khuyến khích cờ bạc. Chỉ dành cho người từ 18 tuổi.</p>
+  <div class="foot1">
+    <span><b>Phát Lộc Tech</b> · Hotline/Zalo <a href="tel:0932685794">0932 685 794</a> · <a href="mailto:info@phatloctech.vn">info@phatloctech.vn</a> · <a href="https://www.phatloctech.vn" target="_blank" rel="noopener">phatloctech.vn</a></span>
+    <span class="muted">Dữ liệu từ minhngoc.net.vn, có thể chậm/sai – KQ chính thức theo công ty XSKT · Không bán vé · 18+</span>
   </div>
 </footer>
 <script type="module" src="/js/app.js"></script>

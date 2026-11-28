@@ -89,6 +89,10 @@ function initKQ() {
   $('kqDate').addEventListener('change', renderKQ);
   // Bấm vào ô ngày là mở lịch (trình duyệt hỗ trợ showPicker); điện thoại tự mở khi chạm
   $('kqDate').addEventListener('click', e => { try { e.target.showPicker(); } catch {} });
+  // Accordion cột phải: mở 1 mục thì đóng các mục còn lại
+  document.querySelectorAll('.kqright details.acc').forEach(d => d.addEventListener('toggle', () => {
+    if (d.open) document.querySelectorAll('.kqright details.acc').forEach(o => { if (o !== d) o.open = false; });
+  }));
   $('copyShare').onclick = async () => {
     try { await navigator.clipboard.writeText($('shareText').value); } catch { $('shareText').select(); document.execCommand('copy'); }
     $('copyShare').textContent = '✅ Đã chép';
