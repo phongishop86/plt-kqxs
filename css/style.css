@@ -119,3 +119,5 @@ input[type=date]{min-width:150px;cursor:pointer}
 .kq .db div{font-size:1.12rem}
 .kqright h2{margin:.35rem 0 .25rem}
 .kqright .tmr td{padding:3px 2px}
+#kqLoto th,#kqLoto td{padding:1px 4px;font-size:.8rem;line-height:1.35}
+#kqLoto td:first-child{width:36px}
