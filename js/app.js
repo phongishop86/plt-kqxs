@@ -20,13 +20,55 @@ async function loadRegion(r) {
     let db;
     try { db = await fetch(`/data/${S.REGIONS[r].file}.json`, { cache: 'no-cache' }).then(x => x.json()); } catch { db = { draws: {} }; }
     db.draws ||= {};
-    REG[r] = { db, MAP: S.byStation(db), DATES: Object.keys(db.draws).sort() };
-    if (db.updated) {
-      const t = new Date(db.updated);
-      if (!showUpdated.t || t > showUpdated.t) showUpdated(t);
-    }
+    REG[r] = { db };
+    rebuild(r);
+    if (db.updated) { const t = new Date(db.updated); if (!showUpdated.t || t > showUpdated.t) showUpdated(t); }
+    if (needLive(r)) await pullLive(r);
   }
   return REG[r];
+}
+function rebuild(r) { const X = REG[r]; X.MAP = S.byStation(X.db); X.DATES = Object.keys(X.db.draws).sort(); }
+const isPartial = list => !list || list.some(s => s.p);
+// Cần lấy trực tiếp khi: thiếu KQ hôm nay (đã tới giờ quay) / đang quay dở / bị thiếu từ hôm qua trở về trước
+function needLive(r) {
+  const { db, DATES } = REG[r], R = S.REGIONS[r], last = DATES.at(-1) || '';
+  if (db.draws[TODAY]) return isPartial(db.draws[TODAY]);
+  return minutesVN() >= R.start - 5 || last < S.addDays(TODAY, -1);
+}
+// Gọi API Vercel lấy KQ mới nhất từ minhngoc (7 ngày gần nhất) rồi gộp vào dữ liệu
+async function pullLive(r) {
+  try {
+    const j = await fetch(`/api/live?type=${r}`).then(x => (x.ok ? x.json() : null));
+    if (!j || !j.days) return false;
+    const { db } = REG[r];
+    let changed = false;
+    for (const [d, list] of Object.entries(j.days)) {
+      if (!db.draws[d] || (isPartial(db.draws[d]) && JSON.stringify(db.draws[d]) !== JSON.stringify(list))) { db.draws[d] = list; changed = true; }
+    }
+    if (changed) rebuild(r);
+    showUpdated(new Date(j.fetched));
+    return changed;
+  } catch { return false; }
+}
+// Trong giờ quay: tự làm mới 30 giây/lần cho tới khi đủ kết quả
+let POLL = null;
+function schedulePoll(r) {
+  clearTimeout(POLL);
+  const R = S.REGIONS[r], m = minutesVN();
+  const inWindow = m >= R.start - 5 && m <= R.ready + 40;
+  if (!inWindow || !needLive(r)) return;
+  POLL = setTimeout(async () => {
+    if (!document.hidden && CUR === r && !$('tab-kq').hidden) {
+      const onToday = $('kqDate').value === TODAY || !REG[r].db.draws[$('kqDate').value];
+      if (await pullLive(r)) { setStatus(r); if (onToday) { $('kqDate').value = REG[r].db.draws[TODAY] ? TODAY : REG[r].DATES.at(-1); } renderKQ(); renderPicks(); }
+    }
+    schedulePoll(r);
+  }, 30000);
+}
+function setStatus(r) {
+  const R = S.REGIONS[r], t = REG[r].db.draws[TODAY];
+  REG[r].status = t ? (isPartial(t) ? '🔴 Đang quay trực tiếp…' : '✅ Đã có KQ hôm nay')
+    : minutesVN() < R.start ? `⏰ Hôm nay quay ${R.time}` : '⏳ Đang chờ KQ hôm nay…';
 }
 function showUpdated(t) {
   showUpdated.t = t;
@@ -75,9 +117,10 @@ async function openRegion(r) {
   // Mặc định: hôm nay nếu có KQ, chưa có thì kỳ gần nhất
   const has = !!REG[r].db.draws[TODAY];
   setDateRange($('kqDate'), DATES, has ? TODAY : DATES.at(-1));
-  REG[r].status = has ? '✅ Đã có KQ hôm nay' : minutesVN() < R.ready ? `⏰ Hôm nay quay ${R.time}` : '⏳ Đang cập nhật KQ hôm nay…';
+  setStatus(r);
   renderKQ();
   renderPicks();
+  schedulePoll(r);
 }
 function initKQ() {
   const step = k => {
@@ -106,7 +149,7 @@ function resultTable(list, r) {
   const cls = i => (i === n - 1 ? 'db' : i === 0 && r !== 'mb' ? 'g8' : '');
   const kh = r === 'mb' && list[0].kh ? `<tr><td class="prize">Ký hiệu ĐB</td><td class="small">${esc(list[0].kh)}</td></tr>` : '';
   return `<table class="kq ${r === 'mb' ? 'mb' : ''}"><tr><th></th>${list.map(s => `<th>${esc(s.n)}<br><small>${esc(s.c)}</small></th>`).join('')}</tr>${kh}` +
-    order.map(i => `<tr class="${cls(i)}"><td class="prize">${R.prizes[i]}</td>${list.map(s => `<td>${s.g[i].map(x => `<div>${x}</div>`).join('')}</td>`).join('')}</tr>`).join('') + '</table>';
+    order.map(i => `<tr class="${cls(i)}"><td class="prize">${R.prizes[i]}</td>${list.map(s => `<td>${s.g[i].map(x => `<div>${x}</div>`).join('')}${s.p ? '<div class="wait">⋯</div>'.repeat(Math.max(0, R.count[i] - s.g[i].length)) : ''}</td>`).join('')}</tr>`).join('') + '</table>';
 }
 function renderKQ() {
   const r = CUR, R = S.REGIONS[r], d = $('kqDate').value, list = REG[r].db.draws[d];
@@ -351,7 +394,8 @@ async function runCheck() {
   const tickets = [...$('ckTickets').value.matchAll(/\d+/g)].map(x => x[0]);
   if (!tickets.length) { out.innerHTML = `<div class="lose">Nhập số vé ${R.len} chữ số nhé.</div>`; return; }
   const st = $('ckStation').value, list = all.filter(s => !st || s.n === st);
-  out.innerHTML = tickets.map(tk => {
+  const warn = isPartial(list) ? '<div class="lose">🔴 Kỳ này đang quay, kết quả dò chưa đầy đủ – đại ca dò lại sau khi quay xong nhé.</div>' : '';
+  out.innerHTML = warn + tickets.map(tk => {
     if (tk.length !== R.len) return `<div class="lose"><b>${esc(tk)}</b>: vé ${R.label} phải đủ ${R.len} chữ số.</div>`;
     const wins = list.flatMap(s => S.checkTicket(tk, s.g, t).map(w => ({ ...w, st: s.n })));
     if (!wins.length) return `<div class="lose"><b>${tk}</b> – Chưa trúng giải nào (${esc(st || 'tất cả đài')}, ${vnDate(d)}).</div>`;
@@ -380,8 +424,23 @@ async function runCheckVL(game, d, out) {
 const VL = { game: 'mega645', data: {}, ready: false };
 async function loadGame(game) {
   if (!VL.data[game]) {
-    try { VL.data[game] = V.toList(await fetch(`/data/${game}.json`, { cache: 'no-cache' }).then(r => r.json())); }
-    catch { VL.data[game] = []; }
+    let db;
+    try { db = await fetch(`/data/${game}.json`, { cache: 'no-cache' }).then(r => r.json()); } catch { db = { draws: {} }; }
+    db.draws ||= {};
+    // Kỳ quay gần nhất lẽ ra đã có (Vietlott quay 18h, có KQ ~18h40)
+    let exp = TODAY;
+    if (!V.GAMES[game].days.includes(S.weekday(exp)) || minutesVN() < 18 * 60 + 40) {
+      exp = S.addDays(TODAY, -1);
+      while (!V.GAMES[game].days.includes(S.weekday(exp))) exp = S.addDays(exp, -1);
+    }
+    const last = Object.keys(db.draws).sort().at(-1) || '';
+    if (last < exp) {
+      try {
+        const j = await fetch(`/api/live?type=${game}`).then(x => (x.ok ? x.json() : null));
+        if (j && j.days) for (const [d, rec] of Object.entries(j.days)) if (!db.draws[d]) db.draws[d] = rec;
+      } catch {}
+    }
+    VL.data[game] = V.toList(db);
   }
   return VL.data[game];
 }

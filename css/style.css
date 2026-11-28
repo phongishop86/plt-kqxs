@@ -183,3 +183,4 @@ footer{padding:0 8px 6px}
 #ckPrizes .list td,#ckPrizes .list th{padding:1px 5px}
 .ht td,.ht th{padding:2px 3px;text-align:center}
 .pft td,.pft th{padding:1px 5px;line-height:1.3}
+.kq .wait{color:#c0392b;opacity:.6;animation:blink 1s infinite}@keyframes blink{50%{opacity:.15}}

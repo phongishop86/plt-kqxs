@@ -30,7 +30,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Giờ Việt Nam hiện tại
 function vnNow() { return new Date(Date.now() + 7 * 3600e3); }
 
-function parseBlock(block) {
+function parseBlock(block, lenient = false) {
   const ngay = block.match(/class="ngay"[^>]*>\s*<a[^>]*>([^<]+)</);
   if (!ngay) return null;
   const [d, m, y] = ngay[1].trim().split('/');
@@ -48,11 +48,12 @@ function parseBlock(block) {
       g.push(nums);
     });
     if (ok) out.push({ n: name.trim(), c: code, g });
+    else if (lenient) out.push({ n: name.trim(), c: code, g, p: 1 }); // đang quay dở
   }
   return out.length ? { date: `${y}-${m}-${d}`, stations: out } : null;
 }
 
-function parseBlockMB(block) {
+function parseBlockMB(block, lenient = false) {
   const ngay = block.match(/class="tngay"[\s\S]*?<a[^>]*>([^<]+)</);
   if (!ngay) return null;
   const [d, m, y] = ngay[1].trim().split('/');
@@ -65,14 +66,16 @@ function parseBlockMB(block) {
     if (nums.length !== MB_COUNT[i] || nums.some(n => n.length !== MB_LEN[i])) ok = false;
     g.push(nums);
   });
-  if (!ok) return null;
+  if (!ok && !lenient) return null;
   const st = { n: 'Miền Bắc', c: 'XSMB', g };
+  if (!ok) st.p = 1; // đang quay dở
   if (kh) st.kh = kh;
   return { date: `${y}-${m}-${d}`, stations: [st] };
 }
 
 // Trả về { 'YYYY-MM-DD': [đài...] } cho mọi bảng KQ trên trang (thường 7 ngày)
-export function parseAll(html, region = 'mn') {
+// lenient = true: giữ cả đài đang quay dở (đánh dấu p:1) – dùng cho API trực tiếp
+export function parseAll(html, region = 'mn', lenient = false) {
   const res = {};
   const idx = [];
   const mark = region === 'mb' ? 'class="bkqtinhmienbac"' : 'class="bkqmiennam"';
@@ -80,7 +83,7 @@ export function parseAll(html, region = 'mn') {
   while ((i = html.indexOf(mark, i + 1)) >= 0) idx.push(i);
   idx.forEach((s, k) => {
     const blk = html.slice(s, idx[k + 1] ?? s + 60000);
-    const r = region === 'mb' ? parseBlockMB(blk) : parseBlock(blk);
+    const r = region === 'mb' ? parseBlockMB(blk, lenient) : parseBlock(blk, lenient);
     if (r && !res[r.date]) res[r.date] = r.stations;
   });
   return res;
@@ -90,14 +93,14 @@ export function parsePage(html, isoDate, region = 'mn') {
   return parseAll(html, region)[isoDate] || null;
 }
 
-async function fetchDay(isoDate, region) {
+export async function fetchDay(isoDate, region, lenient = false) {
   const [y, m, d] = isoDate.split('-');
   const url = `https://www.minhngoc.net.vn/ket-qua-xo-so/${REGIONS[region].slug}/${d}-${m}-${y}.html`;
   for (let t = 0; t < 3; t++) {
     try {
       const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'vi' } });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      return parseAll(await res.text(), region);
+      return parseAll(await res.text(), region, lenient);
     } catch (e) {
       if (t === 2) { console.warn('Lỗi', isoDate, e.message); return undefined; }
       await sleep(1500 * (t + 1));

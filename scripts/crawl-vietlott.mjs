@@ -37,7 +37,7 @@ export function parseVietlott(html, game) {
   return out;
 }
 
-async function fetchPage(game, isoDate) {
+export async function fetchPage(game, isoDate) {
   const [y, m, d] = isoDate.split('-');
   const url = `https://www.minhngoc.net.vn/ket-qua-xo-so/dien-toan-vietlott/${GAMES[game].slug}/${d}-${m}-${y}.html`;
   for (let t = 0; t < 3; t++) {

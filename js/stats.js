@@ -8,9 +8,9 @@ export const KHUYEN_KHICH = 6000000;
 
 // Thông tin 3 miền. Dữ liệu mỗi đài lưu giải nhỏ trước, ĐB cuối cùng.
 export const REGIONS = {
-  mn: { label: 'XSMN', full: 'Miền Nam', file: 'xsmn', time: '16h15', ready: 16 * 60 + 40, prizes: PRIZE_NAMES, values: PRIZE_VALUE, len: 6 },
-  mt: { label: 'XSMT', full: 'Miền Trung', file: 'xsmt', time: '17h15', ready: 17 * 60 + 40, prizes: PRIZE_NAMES, values: PRIZE_VALUE, len: 6 },
-  mb: { label: 'XSMB', full: 'Miền Bắc', file: 'xsmb', time: '18h15', ready: 18 * 60 + 40, len: 5,
+  mn: { label: 'XSMN', full: 'Miền Nam', file: 'xsmn', time: '16h15', start: 16 * 60 + 10, ready: 16 * 60 + 40, count: [1, 1, 3, 1, 7, 2, 1, 1, 1], prizes: PRIZE_NAMES, values: PRIZE_VALUE, len: 6 },
+  mt: { label: 'XSMT', full: 'Miền Trung', file: 'xsmt', time: '17h15', start: 17 * 60 + 10, ready: 17 * 60 + 40, count: [1, 1, 3, 1, 7, 2, 1, 1, 1], prizes: PRIZE_NAMES, values: PRIZE_VALUE, len: 6 },
+  mb: { label: 'XSMB', full: 'Miền Bắc', file: 'xsmb', time: '18h15', start: 18 * 60 + 10, ready: 18 * 60 + 40, len: 5, count: [4, 3, 6, 4, 6, 2, 1, 1],
     prizes: ['Giải bảy', 'Giải sáu', 'Giải năm', 'Giải tư', 'Giải ba', 'Giải nhì', 'Giải nhất', 'Đặc biệt'],
     values: [40000, 100000, 200000, 400000, 1000000, 5000000, 10000000, null] },
 };
@@ -25,7 +25,7 @@ export const tails = g => g.flat().map(x => x.slice(-2));
 export function byStation(db) {
   const map = {};
   for (const [date, list] of Object.entries(db.draws || {})) {
-    for (const s of list) (map[s.n] ||= []).push({ date, c: s.c, g: s.g });
+    for (const s of list) if (!s.p) (map[s.n] ||= []).push({ date, c: s.c, g: s.g }); // bỏ đài đang quay dở
   }
   for (const k in map) map[k].sort((a, b) => a.date.localeCompare(b.date));
   return map;
