@@ -24,12 +24,20 @@
 </header>
 
 <nav class="tabs" role="tablist">
-  <button data-tab="mn">XSMN</button>
-  <button data-tab="mt">XSMT</button>
-  <button data-tab="mb">XSMB</button>
-  <button data-tab="vietlott">Vietlott</button>
-  <button data-tab="stats">Thống kê</button>
-  <button data-tab="check">Dò vé nhanh</button>
+  <div class="tabbtns">
+    <button data-tab="mn">XSMN</button>
+    <button data-tab="mt">XSMT</button>
+    <button data-tab="mb">XSMB</button>
+    <button data-tab="vietlott">Vietlott</button>
+    <button data-tab="stats">Thống kê</button>
+    <button data-tab="check">Dò vé nhanh</button>
+  </div>
+  <div class="navdate" id="navDate" hidden>
+    <button class="nd-btn" id="kqPrev" title="Kỳ trước">◀</button>
+    <label class="datebtn" title="Chọn ngày">📅 <span id="kqDateLbl"></span><input type="date" id="kqDate" aria-label="Chọn ngày"></label>
+    <button class="nd-btn" id="kqNext" title="Kỳ sau">▶</button>
+    <span id="kqStatus" class="small"></span>
+  </div>
 </nav>
 
 <main>
@@ -37,35 +45,32 @@
 
   <!-- KẾT QUẢ 3 MIỀN (dùng chung) -->
   <section id="tab-kq" class="tab" hidden>
-    <div class="hero">
-      <div class="row between"><h1 id="kqTitle">Kết quả</h1><span id="kqStatus" class="small"></span></div>
-      <div class="row datebar">
-        <button class="btn ghost sm" id="kqPrev" title="Kỳ trước">◀</button>
-        <input type="date" id="kqDate">
-        <button class="btn ghost sm" id="kqNext" title="Kỳ sau">▶</button>
-        <small id="kqDow" class="dow"></small>
+    <div class="kqgrid">
+      <div class="kqleft">
+        <div class="card kqcard"><div id="kqTable" class="scroll"></div></div>
+        <details class="card"><summary>🔢 Lô tô (2 số cuối) theo đầu</summary><div id="kqLoto" class="scroll"></div></details>
+      </div>
+      <div class="kqright">
+        <div class="card">
+          <div class="row between"><h2>🎲 Gợi ý vui hôm nay</h2><span class="small muted">Bốc ngẫu nhiên · <a href="#stats" data-go="stats">Vì sao?</a></span></div>
+          <div id="kqToday"></div>
+          <div class="row between"><h2>🔮 Ngày mai</h2><span id="kqTmrDate" class="small muted"></span></div>
+          <div id="kqTmr"></div>
+        </div>
+        <details class="card">
+          <summary>📊 Gợi ý hôm qua trúng bao nhiêu?</summary>
+          <div id="yesterday"></div>
+        </details>
+        <details class="card share">
+          <summary>💬 Chia sẻ qua Zalo</summary>
+          <textarea id="shareText" rows="6" readonly></textarea>
+          <div class="row">
+            <button id="copyShare" class="btn">📋 Sao chép</button>
+            <a class="btn ghost" href="https://zalo.me/0932685794" target="_blank" rel="noopener">Zalo Phát Lộc Tech</a>
+          </div>
+        </details>
       </div>
     </div>
-    <div class="card"><div id="kqTable" class="scroll"></div></div>
-    <details class="card"><summary>🔢 Lô tô (2 số cuối) theo đầu</summary><div id="kqLoto" class="scroll"></div></details>
-    <div class="card">
-      <div class="row between"><h2>🎲 Gợi ý vui hôm nay</h2><span class="small muted">Bốc ngẫu nhiên, chỉ để vui · <a href="#stats" data-go="stats">Vì sao?</a></span></div>
-      <div id="kqToday"></div>
-      <div class="row between"><h2>🔮 Gợi ý vui ngày mai</h2><span id="kqTmrDate" class="small muted"></span></div>
-      <div id="kqTmr"></div>
-    </div>
-    <details class="card">
-      <summary>📊 Gợi ý hôm qua trúng bao nhiêu?</summary>
-      <div id="yesterday"></div>
-    </details>
-    <details class="card share">
-      <summary>💬 Chia sẻ qua Zalo</summary>
-      <textarea id="shareText" rows="7" readonly></textarea>
-      <div class="row">
-        <button id="copyShare" class="btn">📋 Sao chép</button>
-        <a class="btn ghost" href="https://zalo.me/0932685794" target="_blank" rel="noopener">Zalo Phát Lộc Tech</a>
-      </div>
-    </details>
   </section>
 
   <!-- VIETLOTT -->

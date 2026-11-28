@@ -15,9 +15,7 @@ h2{font-size:.95rem;margin:.6rem 0 .35rem;color:var(--navy)}
 .brand small{display:block;font-size:.75rem;opacity:.8}
 .logo{width:36px;height:36px;border-radius:50%;background:#fff;padding:1px;object-fit:contain}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:4px 8px}
-.tabs button{flex:0 0 auto;border:0;background:none;padding:5px 11px;border-radius:999px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
-.tabs button.active{background:var(--navy);color:#fff}
-main,footer{max-width:1000px;margin:0 auto;padding:8px}
+main,footer{max-width:1280px;margin:0 auto;padding:8px}
 .card{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 3px rgba(20,30,60,.06)}
 .hero{background:linear-gradient(135deg,var(--navy),#34479a);color:#fff;border-radius:12px;padding:8px 12px;margin-bottom:8px}
 .hero .tiny{margin:2px 0 0;font-size:.8rem;opacity:.9}
@@ -93,3 +91,31 @@ input[type=date]{min-width:150px;cursor:pointer}
 .vlgame{margin-bottom:8px}
 .kq.mb{max-width:620px;margin:0 auto} .kq.mb td div{display:inline-block;margin:2px 9px}
 .datebar{margin-top:6px} .datebar input{background:#fff} .btn.sm{padding:5px 10px}
+
+/* thanh tab + ô ngày */
+.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+.tabbtns{display:flex;gap:4px;overflow-x:auto}
+.tabbtns button{flex:0 0 auto;border:0;background:none;padding:5px 11px;border-radius:999px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.tabbtns button.active{background:var(--navy);color:#fff}
+.navdate{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.navdate[hidden]{display:none!important}
+.nd-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 9px;cursor:pointer;color:var(--navy);font:inherit}
+.datebtn{position:relative;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--navy);border-radius:8px;padding:3px 10px;color:var(--navy);font-weight:700;font-size:.9rem;cursor:pointer;background:#f4f6fd}
+.datebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;min-width:0;padding:0;border:0}
+.small.warn{color:#c0392b;font-weight:600}
+/* bố cục 2 cột: kết quả 55% | gợi ý */
+.kqgrid{display:block}
+@media (min-width:900px){
+  .kqgrid{display:grid;grid-template-columns:55% minmax(0,1fr);gap:8px;align-items:start}
+  .kqright .card,.kqleft .card{margin-bottom:8px}
+}
+/* bảng KQ gọn */
+.kqcard{padding:6px}
+.kq th,.kq td{padding:2px 4px}
+.kq th{font-size:.82rem;line-height:1.2}
+.kq td.prize{font-size:.75rem}
+.kq div{font-size:.95rem;line-height:1.22}
+.kq .g8 div{font-size:1.05rem}
+.kq .db div{font-size:1.12rem}
+.kqright h2{margin:.35rem 0 .25rem}
+.kqright .tmr td{padding:3px 2px}

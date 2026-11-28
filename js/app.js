@@ -51,7 +51,8 @@ function setupTabs() {
     $('loading').hidden = true;
     const sec = ['mn', 'mt', 'mb'].includes(name) ? 'kq' : name;
     document.querySelectorAll('.tab').forEach(t => (t.hidden = t.id !== 'tab-' + sec));
-    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tabbtns button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    $('navDate').hidden = sec !== 'kq';
     if (sec === 'kq') openRegion(name);
     if (name === 'vietlott') initVietlott();
     if (name === 'stats') openStats();
@@ -69,12 +70,11 @@ async function openRegion(r) {
   CUR = r;
   const R = S.REGIONS[r], { DATES } = await loadRegion(r);
   $('loading').hidden = true;
-  if (!DATES.length) { $('kqTitle').textContent = R.label; $('kqTable').innerHTML = '<p class="muted">Đang tải dữ liệu lần đầu, vui lòng quay lại sau ít phút.</p>'; return; }
+  if (!DATES.length) { $('kqTable').innerHTML = '<p class="muted">Đang tải dữ liệu lần đầu, vui lòng quay lại sau ít phút.</p>'; return; }
   // Mặc định: hôm nay nếu có KQ, chưa có thì kỳ gần nhất
   const has = !!REG[r].db.draws[TODAY];
   setDateRange($('kqDate'), DATES, has ? TODAY : DATES.at(-1));
-  $('kqStatus').textContent = has ? '✅ Đã có kết quả hôm nay'
-    : minutesVN() < R.ready ? `⏰ Hôm nay quay lúc ${R.time} – đang xem kỳ trước` : '⏳ Đang cập nhật kết quả hôm nay…';
+  REG[r].status = has ? '✅ Đã có KQ hôm nay' : minutesVN() < R.ready ? `⏰ Hôm nay quay ${R.time}` : '⏳ Đang cập nhật KQ hôm nay…';
   renderKQ();
   renderPicks();
 }
@@ -87,6 +87,8 @@ function initKQ() {
   $('kqPrev').onclick = () => step(-1);
   $('kqNext').onclick = () => step(1);
   $('kqDate').addEventListener('change', renderKQ);
+  // Bấm vào ô ngày là mở lịch (trình duyệt hỗ trợ showPicker); điện thoại tự mở khi chạm
+  $('kqDate').addEventListener('click', e => { try { e.target.showPicker(); } catch {} });
   $('copyShare').onclick = async () => {
     try { await navigator.clipboard.writeText($('shareText').value); } catch { $('shareText').select(); document.execCommand('copy'); }
     $('copyShare').textContent = '✅ Đã chép';
@@ -103,9 +105,10 @@ function resultTable(list, r) {
 }
 function renderKQ() {
   const r = CUR, R = S.REGIONS[r], d = $('kqDate').value, list = REG[r].db.draws[d];
-  $('kqTitle').textContent = `${R.label} ${d ? '· ' + fullDate(d) : ''}`;
-  dowLabel($('kqDow'), d, !!list, d > REG[r].DATES.at(-1) ? '⏳ Chưa quay / chưa có KQ' : '⚠ Không quay ngày này');
-  $('kqDow').hidden = !!list;
+  $('kqDateLbl').textContent = d ? `${DOW[S.weekday(d)]}, ${vnDate(d)}` : '';
+  $('kqStatus').textContent = !list ? (d > REG[r].DATES.at(-1) ? '⏳ Chưa có KQ ngày này' : '⚠ Không quay ngày này')
+    : d === TODAY ? REG[r].status : `${REG[r].status} · đang xem kỳ ${vnDate(d).slice(0, 5)}`;
+  $('kqStatus').className = 'small ' + (list ? 'muted' : 'warn');
   if (!list) { $('kqTable').innerHTML = '<p class="muted">Ngày này chưa có kết quả.</p>'; $('kqLoto').innerHTML = ''; return; }
   $('kqTable').innerHTML = resultTable(list, r);
   $('kqLoto').innerHTML = `<table><tr><th>Đầu</th>${list.map(s => `<th>${esc(s.n)}</th>`).join('')}</tr>` +
