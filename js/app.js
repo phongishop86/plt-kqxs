@@ -308,6 +308,7 @@ async function prepCheck() {
     : `Số vé ${S.REGIONS[t].len} chữ số – mỗi dòng 1 vé, dò nhiều vé cùng lúc`;
   $('ckTickets').placeholder = isVL(t) ? 'Ví dụ: 05 23 27 35 38 45' : t === 'mb' ? 'Ví dụ: 75334' : 'Ví dụ: 830055';
   $('ckResult').innerHTML = '<p class="muted small">Nhập số vé bên trái rồi bấm Dò ngay.</p>';
+  $('ckPrizes').closest('details').open = true;
   await fillCkStations();
 }
 async function fillCkStations() {
