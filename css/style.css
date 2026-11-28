@@ -135,3 +135,27 @@ footer{padding:0 8px 6px}
 .vlprize th,.vlprize td{padding:5px 6px}
 #navVL .seg button{padding:3px 9px}
 .vlright #vlBar .barsvg{height:auto}
+
+/* tab con Vietlott */
+.subtabs{display:flex;gap:2px;margin:0 0 6px;border-bottom:2px solid var(--line)}
+.subtabs button{border:0;background:none;padding:6px 16px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.subtabs button.on{color:var(--navy);border-bottom-color:var(--orange)}
+/* cột phải gọn hơn */
+.kqright .card{padding:7px 10px;margin-bottom:6px}
+.kqright details.acc>summary{font-size:.88rem}
+.kqright .tmr td{padding:2px}
+.kqright .chip{font-size:.8rem;padding:1px 6px;min-width:26px}
+.kqright .tmr .tk{font-size:.82rem}
+.kqright table.small,.kqright #vlProof table,.kqright #vlGan table{font-size:.78rem}
+.kqright #vlProof td,.kqright #vlProof th,.kqright #vlGan td{padding:2px 4px}
+.kqright .note{font-size:.78rem;padding:6px 8px;margin-top:4px}
+.kqright p.small{font-size:.76rem;margin:4px 0}
+.vlright .balls.sm{gap:4px;margin:4px 0}
+.vlright .balls.sm .ball{width:24px;height:24px;font-size:.75rem}
+.vlright .ball.sm1{width:22px;height:22px;font-size:.72rem}
+.vlright select{padding:3px 6px;font-size:.8rem}
+.vlright .barsvg + p{margin:2px 0}
+.balls.big .ball{width:40px;height:40px;font-size:1.1rem}
+.balls.big{margin:10px 0}
+.vlprize th,.vlprize td{padding:4px 6px}
+.vlright .barsvg .bl,.vlright .barsvg .bv{font-size:7.5px}

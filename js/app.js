@@ -214,13 +214,13 @@ function renderStats() {
 }
 
 // Biểu đồ cột 100 số (SVG). 5 số cao nhất tô cam, đường nét đứt = mức trung bình
-function barChart(f, g, sort, keys = S.NUMS) {
+function barChart(f, g, sort, keys = S.NUMS, small = false) {
   const rows = keys.map(n => [n, f[n]]);
   if (sort === 'desc') rows.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const max = Math.max(...rows.map(r => r[1])) || 1;
   const avg = rows.reduce((a, r) => a + r[1], 0) / rows.length;
   const top = new Set(rows.slice().sort((a, b) => b[1] - a[1]).slice(0, 5).map(r => r[0]));
-  const bw = 15, gap = 3, H = 160, top0 = 18, W = rows.length * (bw + gap) + 30;
+  const bw = small ? 11 : 15, gap = small ? 2 : 3, H = small ? 100 : 160, top0 = 16, W = rows.length * (bw + gap) + 30;
   const y = v => top0 + H - (v / max) * H;
   const bars = rows.map(([n, v], i) => {
     const x = 28 + i * (bw + gap), hot = top.has(n);
@@ -401,7 +401,7 @@ function renderVlStats() {
   if (!all.length) return;
   const w = +$('vlWin').value, list = w ? all.slice(-w) : all;
   const keys = V.keysOf(g.max), f = V.freq(list, g.max), ga = V.gan(all, g.max);
-  $('vlBar').innerHTML = barChart(f, ga, $('vlSort').value, keys);
+  $('vlBar').innerHTML = barChart(f, ga, $('vlSort').value, keys, true);
   $('vlGan').innerHTML = `<table class="list">${Object.entries(ga).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n, c]) =>
     `<tr><td><span class="ball sm1">${n}</span></td><td>${c} kỳ chưa về</td><td class="muted small">${f[n]} lần</td></tr>`).join('')}</table>`;
   if (!vlProofCache[game]) {
